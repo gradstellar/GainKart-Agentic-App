@@ -119,7 +119,7 @@ class Orchestrator:
             app, item, status = e
             done += status != "searching"
             yield Event("live_prices", "progress", [f"{self.p.label(app)}: {item}"],
-                        {"done": done, "of": len(apps) * len(basket.items)})
+                        {"done": done, "of": len(apps) * len(basket.items), "app": app, "item_status": status})
         res.ms = round((time.perf_counter() - t0) * 1000)
         if "error" in box:
             res.ok, res.error = False, box["error"]

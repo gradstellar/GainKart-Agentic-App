@@ -11,6 +11,69 @@
     list: store.get("gk.list") || [], apps: store.get("gk.apps") };
   const listMode = () => state.cfg?.workflow === "ListParsingAgentWorkflow";
 
+  // ---------------------------------------------------------------- mascot, jokes, confetti
+  document.querySelectorAll(".mascot").forEach((m) => (m.innerHTML = window.MASCOT));
+  document.querySelectorAll(".logo span").forEach((s, i) => (s.style.animationDelay = (i % 8) * 0.05 + "s"));
+  if (sessionStorage.getItem("gk.seen") || reduce) $("#splash").remove();
+  else { sessionStorage.setItem("gk.seen", "1"); setTimeout(() => $("#splash")?.remove(), 1700); }
+  function mood(id, name, ms) {
+    const m = $(id); m.className = "mascot " + name;
+    clearTimeout(m._t); if (ms) m._t = setTimeout(() => (m.className = "mascot"), ms);
+  }
+  const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+  function bubble(id, text) { const b = $(id); if (b.textContent === text) return; b.textContent = text; b.classList.remove("say"); void b.offsetWidth; b.classList.add("say"); }
+  const JOKES = {
+    empty: ["Khaali cart, khaali pet! What are we buying?", "My biceps are ready. Give me something to lift!", "List do, daam main dekh lunga."],
+    add: ["Aha! In the cart.", "Light weight, baby!", "Aur bolo, aur bolo!", "Mooch approves.", "One more rep!"],
+    remove: ["Gone! Like my gym membership.", "Okay, okay, tata bye-bye.", "Diet mode on?"],
+    search: ["Bhaiya, thoda kam karo!", "Itna mehenga?!", "Checking under the shelf…", "Mooch ko taav de raha hoon…", "Last price batao!", "Handling fee? For what handling?!"],
+  };
+  const FOOD = [[/egg|anda/, "🥚"], [/paneer|cheese|tofu/, "🧀"], [/milk|curd|dahi|yog|lassi/, "🥛"], [/bread|pav|bun|toast/, "🍞"], [/banana|kela/, "🍌"],
+    [/chicken|meat|mutton/, "🍗"], [/fish|prawn/, "🐟"], [/rice|chawal/, "🍚"], [/oat|dal|lentil|soya|chana|rajma|cereal|muesli/, "🥣"], [/sweet potato|shakar/, "🍠"],
+    [/potato|aloo/, "🥔"], [/onion|pyaz/, "🧅"], [/tomato|tamatar/, "🍅"], [/spinach|palak|lettuce|methi|leaf/, "🥬"], [/carrot|gajar/, "🥕"], [/apple/, "🍎"],
+    [/mango|aam\b/, "🥭"], [/orange/, "🍊"], [/grape/, "🍇"], [/lemon|nimbu/, "🍋"], [/peanut|almond|badam|cashew|kaju|nut/, "🥜"], [/butter|ghee/, "🧈"], [/honey|shahad/, "🍯"],
+    [/coffee/, "☕"], [/tea|chai/, "🍵"], [/water/, "💧"], [/atta|flour|maida/, "🌾"], [/chocolate|protein bar/, "🍫"], [/biscuit|cookie/, "🍪"], [/soap|shampoo|detergent/, "🧼"], [/oil|tel\b/, "🫒"]];
+  const emoji = (text) => (FOOD.find(([re]) => re.test(text.toLowerCase())) || [0, "🛒"])[1];
+  function toss(text) {                                   // the food jumps from the text box into his cart
+    if (reduce) return;
+    const a = $("#l-input").getBoundingClientRect(), b = $("#m-list").getBoundingClientRect();
+    const f = el("div", "fly", emoji(text)); document.body.append(f);
+    const x0 = a.left + 40, y0 = a.top, x1 = b.left + b.width / 2 - 17, y1 = b.top + 14;
+    f.animate([{ transform: `translate(${x0}px,${y0}px) scale(.5)` },
+      { transform: `translate(${(x0 + x1) / 2 + 40}px,${Math.min(y0, y1) - 70}px) rotate(200deg) scale(1.4)`, offset: 0.55 },
+      { transform: `translate(${x1}px,${y1}px) rotate(360deg) scale(.6)` }], { duration: 620, easing: "ease-in-out" }).onfinish = () => { f.remove(); mood("#m-list", "gulp", 560); };
+  }
+  function confetti() {
+    if (reduce) return;
+    const box = $(".app").getBoundingClientRect(), bits = ["🥚", "🍌", "🥛", "🧀", "🎉", "💪", "🏆", "⭐"];
+    for (let i = 0; i < 34; i++) {
+      const c = el("div", "bit", bits[i % bits.length]); document.body.append(c);
+      const x = box.left + box.width / 2, y = box.top + 190, dx = (Math.random() - 0.5) * box.width * 0.95, up = 120 + Math.random() * 190;
+      c.animate([{ transform: `translate(${x}px,${y}px) scale(.2)`, opacity: 1 }, { transform: `translate(${x + dx * 0.7}px,${y - up}px) rotate(${dx}deg) scale(1.2)`, opacity: 1, offset: 0.35, easing: "ease-in" },
+        { transform: `translate(${x + dx}px,${box.bottom - 20}px) rotate(${dx * 4}deg)`, opacity: 0 }], { duration: 1700 + Math.random() * 900, easing: "ease-out", fill: "both" }).onfinish = () => c.remove();
+    }
+  }
+
+  // ---------------------------------------------------------------- the race
+  const racerSvg = (color) => `<svg viewBox="0 0 60 50" aria-hidden="true"><path d="M12 14L8 5H2" fill="none" stroke="#1F1140" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 12h46l-6 24H16z" fill="${esc(color)}" stroke="#1F1140" stroke-width="4" stroke-linejoin="round"/><circle cx="29" cy="20" r="5" fill="#fff" stroke="#1F1140" stroke-width="2.500"/><circle cx="43" cy="20" r="5" fill="#fff" stroke="#1F1140" stroke-width="2.500"/><circle cx="31" cy="20" r="2" fill="#1F1140"/><circle cx="45" cy="20" r="2" fill="#1F1140"/><path d="M36 28c-4-4-9-1-11 2 5 2 9 1 11-1 2 2 6 3 11 1-2-3-7-6-11-2z" fill="#1F1140"/><g class="w"><circle cx="22" cy="43" r="5.500" fill="#fff" stroke="#1F1140" stroke-width="3.500"/><path d="M22 38v10" stroke="#1F1140" stroke-width="2"/></g><g class="w"><circle cx="45" cy="43" r="5.500" fill="#fff" stroke="#1F1140" stroke-width="3.500"/><path d="M45 38v10" stroke="#1F1140" stroke-width="2"/></g></svg>`;
+  let laps = {};
+  function setRace() {
+    const box = $("#race"); box.hidden = !listMode(); box.innerHTML = ""; laps = {};
+    if (!listMode()) return;
+    state.apps.forEach((a) => {
+      const s = state.cfg.stores[a] || {}, lane = el("div", "lane", `<b>${esc(s.label || a)}</b><div class="flag"></div>`);
+      const r = el("div", "racer", racerSvg(s.color || "#fff")); lane.append(r); box.append(lane); laps[a] = { r, n: 0 };
+    });
+  }
+  function race(o) {
+    const lap = laps[o.app]; if (!lap) return;
+    if (["blocked", "login_needed", "wrong_location"].includes(o.item_status)) { lap.r.className = "racer out"; return; }
+    if (o.item_status !== "searching") lap.n++;
+    const p = Math.min(1, lap.n / (o.of / Object.keys(laps).length));
+    lap.r.className = "racer " + (p === 1 ? "home" : "go");
+    lap.r.style.left = `calc(8px + ${p} * (100% - 74px))`;
+  }
+
   // ---------------------------------------------------------------- tabs
   function go(tab) {
     document.querySelectorAll(".screen").forEach((s) => (s.hidden = s.dataset.tab !== tab));
@@ -24,15 +87,19 @@
   function addLines(text) {
     const lines = text.split(/[\n;]|,(?!\d{3}\b)/).map((l) => l.trim()).filter(Boolean);
     if (!lines.length) return;
-    state.list.push(...lines); store.set("gk.list", state.list); renderList();
+    state.list.push(...lines); store.set("gk.list", state.list); renderList(lines.length); toss(lines[0]);
+    const c = $("#l-count"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+    bubble("#b-list", pickOne(JOKES.add));
   }
-  function renderList() {
+  function renderList(fresh = 0) {
     $("#l-count").textContent = state.list.length + (state.list.length === 1 ? " item" : " items");
     const box = $("#l-items"); box.innerHTML = "";
     state.list.forEach((line, i) => {
-      const d = el("div", "item", `<span>${esc(line)}${/\d|dozen|half|quarter/i.test(line) ? "" : "<small>no size: the same pack is compared in each app</small>"}</span>`);
+      const d = el("div", "item", `<span class="em" aria-hidden="true">${emoji(line)}</span><span>${esc(line)}${/\d|dozen|half|quarter/i.test(line) ? "" : "<small>no size: the same pack is compared in each app</small>"}</span>`);
       const x = el("button", "x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove " + line);
-      x.onclick = () => { state.list.splice(i, 1); store.set("gk.list", state.list); renderList(); };
+      const drop = () => { state.list.splice(i, 1); store.set("gk.list", state.list); renderList(); bubble("#b-list", pickOne(state.list.length ? JOKES.remove : JOKES.empty)); };
+      x.onclick = () => { box.querySelectorAll(".x").forEach((b) => (b.disabled = true)); if (reduce) return drop(); d.classList.add("bye"); setTimeout(drop, 280); };
+      if (i >= state.list.length - fresh) { d.classList.add("new"); d.style.animationDelay = Math.min(i - state.list.length + fresh, 8) * 0.06 + "s"; }
       d.append(x); box.append(d);
     });
     if (!state.list.length) box.append(el("div", "card muted", "Your list is empty."));
@@ -63,7 +130,7 @@
     document.querySelector('[data-go="list"]').hidden = !on;
     document.querySelector('[data-go="basket"]').hidden = on;
     $("#upload").hidden = on;
-    if (on) { $("#think").innerHTML = "<b>Pehelwan ›</b> Make your list, then start the dangal."; renderApps(); renderList(); }
+    if (on) { think("Make your list, then start the dangal."); renderApps(); renderList(); setRace(); bubble("#b-list", state.list.length ? "Ready when you are. Let's find the sasta one!" : pickOne(JOKES.empty)); }
   }
 
   // ---------------------------------------------------------------- basket
@@ -117,7 +184,7 @@
       d.id = "step-" + s.name; box.append(d);
     });
   }
-  function think(text) { $("#think").innerHTML = "<b>Pehelwan ›</b> " + esc(text); }
+  function think(text) { bubble("#think", text); }
   function alertLine(text) { think(text); }
 
   $("#go").addEventListener("click", async () => {
@@ -125,7 +192,7 @@
       if (!state.list.length) { think("Your list is empty. Add items on the My list tab."); return; }
       if (!state.apps.length) { think("Pick at least one app on the My list tab."); return; }
     } else if (!state.files.length && !$("#sample").checked) { think("Add at least one screenshot, or tick 'Use sample carts'."); return; }
-    renderSteps();
+    renderSteps(); setRace(); mood("#m-agent", "run"); let ok = false;
     const btn = $("#go"); btn.disabled = true; btn.textContent = "Dangal in progress…";
     const t0 = performance.now(); let running = true;
     (function tick() { if (!running) return; $("#timer").textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s"; requestAnimationFrame(tick); })();
@@ -141,21 +208,24 @@
       for (;;) {
         const { value, done } = await reader.read(); if (done) break;
         buf += dec.decode(value, { stream: true });
-        let i; while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (line.trim()) await onEvent(JSON.parse(line)); }
+        let i; while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (line.trim()) { const ev = JSON.parse(line); await onEvent(ev); if (ev.step === "run") ok = !!ev.output.apps.length; } }
       }
     } catch (e) { think("The run stopped: " + e.message); }
+    document.querySelectorAll(".racer.go").forEach((r) => r.classList.remove("go"));
+    mood("#m-agent", ok ? "champ" : "sad", ok ? 4000 : 0);
     running = false; btn.disabled = false; btn.textContent = "Start dangal again";
   });
 
   async function onEvent(ev) {
     if (ev.step === "run") {
       state.summary = ev.output; store.set("gk.summary", ev.output);
-      store.set("gk.stale", false); renderVerdict(ev.output);
-      if (ev.output.apps.length) setTimeout(() => go("verdict"), reduce ? 0 : 900);
+      store.set("gk.stale", false); if (!ev.output.apps.length) { renderVerdict(ev.output); return; }
+      setTimeout(() => { go("verdict"); renderVerdict(ev.output, true); }, reduce ? 0 : 900);
       return;
     }
     const d = $("#step-" + ev.step); if (!d) return;
-    if (ev.status === "progress") { $("#em-" + ev.step).textContent = `${ev.output.done} of ${ev.output.of} searches done`; think(ev.why[0]); return; }
+    if (ev.status === "progress") { $("#em-" + ev.step).textContent = `${ev.output.done} of ${ev.output.of} searches done`; race(ev.output);
+      if (ev.output.item_status === "searching") think(`${ev.why[0]}. ${pickOne(JOKES.search)}`); return; }
     d.className = "step " + ({ running: "run", done: "done", failed: "failed", skipped: "skipped" }[ev.status] || "");
     const em = $("#em-" + ev.step);
     if (ev.status === "running") { em.textContent = "working…"; think(stepHint(ev.step)); }
@@ -173,7 +243,8 @@
     const t0 = performance.now();
     (function f(t) { const p = Math.min(1, (t - t0) / 1000); node.textContent = rupee(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(f); else node.textContent = rupee(to); })(t0);
   }
-  function renderVerdict(s) {
+  function renderVerdict(s, fresh = false) {
+    $("#v-body").classList.toggle("fresh", fresh); if (fresh) setTimeout(confetti, 1100);
     if (!s || !s.apps?.length) { $("#v-empty").hidden = false; $("#v-body").hidden = true; return; }
     $("#v-empty").hidden = true; $("#v-body").hidden = false; $("#v-stale").hidden = !store.get("gk.stale");
     const label = (a) => s.apps.find((x) => x.app === a)?.label || state.cfg?.stores?.[a]?.label || a;
@@ -192,6 +263,7 @@
       else $("#v-saved").innerHTML = `You save <span class="num">${rupee(s.saved_vs_worst)}</span> vs ${esc(s.apps.find((a) => a.app === s.worst)?.label || "")}` +
         (s.rupees_per_10g_protein ? ` · <span class="num">${rupee(s.rupees_per_10g_protein)}</span> per 10 g protein` : "");
     }
+    $("#v-stamp").textContent = split ? "JUGAAD!" : s.winner && s.worst !== s.winner ? "SASTA!" : "THEEK HAI";
     $("#v-say").textContent = s.verdict || "";
     const max = Math.max(...s.apps.map((a) => a.total));
     const bars = $("#v-bars"); bars.innerHTML = "";
@@ -226,7 +298,7 @@
     const box = $("#v-picks"); box.innerHTML = "";
     (s.picks || []).forEach((p) => {
       const buyAt = split ? split.bills.find((b) => b.keys.includes(p.key))?.app : w?.app;
-      const card = el("div", "pick", `<b>${esc(p.name)} <small>${esc(p.assumed ? `${p.assumed} (you gave no size)` : p.qty)}</small></b>`);
+      const card = el("div", "pick", `<b><span aria-hidden="true">${emoji(p.name)}</span> ${esc(p.name)} <small>${esc(p.assumed ? `${p.assumed} (you gave no size)` : p.qty)}</small></b>`);
       Object.entries(p.apps).forEach(([a, c]) => {
         const text = c.used ? `${esc(label2(a))}: ${c.packs > 1 ? c.packs + " × " : ""}${esc(c.name)}${c.pack ? " (" + esc(c.pack) + ")" : ""}` : `${esc(label2(a))}: ${esc(PICK_STATUS[c.status] || "left out")}`;
         card.append(el("div", "opt" + (c.used && a === buyAt ? " best" : ""), `<span>${text}</span><span class="num">${c.used ? rupee(c.cost) : "–"}</span>`));

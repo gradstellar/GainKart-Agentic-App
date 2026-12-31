@@ -1,3 +1,5 @@
+<img src="playground/web/icon-192.png" width="96" alt="GainKart logo: a shopping cart with a wrestler's moustache, flexing arms and a rupee belt">
+
 # GainKart
 
 Type your shopping list, pick the apps, and get the cheapest order after your card offers and fees.
