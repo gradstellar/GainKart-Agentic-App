@@ -15,7 +15,21 @@
 </head>
 <body>
 <div class="app">
-  <!-- 1 · Basket -->
+  <!-- 1 · My list (ListParsingAgentWorkflow) -->
+  <section class="screen" id="s-list" data-tab="list" hidden>
+    <header class="apphead"><div><small>GainKart</small><h1>My list</h1></div><span class="pill" id="l-count">0 items</span></header>
+    <form class="addrow" id="l-form">
+      <input id="l-input" type="text" placeholder="paneer 400 g" aria-label="Add an item" autocomplete="off" enterkeyhint="done">
+      <button type="submit">Add</button>
+    </form>
+    <small class="muted" id="l-hint">Add a size, like "paneer 400 g", "30 eggs" or "bread x2". You can paste a whole list.</small>
+    <div class="items" id="l-items"></div>
+    <div class="sec">Compare these apps</div>
+    <div class="cards" id="l-apps"></div>
+    <button class="cta" id="l-go" type="button">Find the cheapest</button>
+  </section>
+
+  <!-- 1 · Basket (ScannedList-Intelligent-AgentWorkflow) -->
   <section class="screen" id="s-basket" data-tab="basket">
     <header class="apphead"><div><small id="hello">GainKart</small><h1>This week's basket</h1></div><div class="avatar">JP</div></header>
     <div class="card ringrow">
@@ -38,7 +52,7 @@
   <!-- 2 · Pehelwan -->
   <section class="screen" id="s-agent" data-tab="agent" hidden>
     <header class="apphead"><div><small id="agent-sub">Jugaadu Pehelwan · in the akhada</small><h1>Dangal</h1></div><span class="pill" id="timer">0.0s</span></header>
-    <div class="card upload">
+    <div class="card upload" id="upload">
       <label class="drop" for="files"><b>Add cart screenshots</b><span>One or more per app: Blinkit, Zepto, Instamart</span></label>
       <input id="files" type="file" accept="image/*" multiple hidden>
       <div class="thumbs" id="thumbs"></div>
@@ -53,6 +67,7 @@
   <section class="screen" id="s-verdict" data-tab="verdict" hidden>
     <header class="apphead"><div><small>Jugaadu Pehelwan's verdict</small><h1 id="v-title">No verdict yet</h1></div></header>
     <div id="v-empty" class="card muted">Run a dangal first. The verdict shows up here.</div>
+    <div id="v-stale" class="card muted" hidden>You changed your cards or passes after this result. Run it again to update it.</div>
     <div id="v-body" hidden>
       <div class="win" id="v-win">
         <div class="win-app" id="v-app"></div>
@@ -66,6 +81,11 @@
       <div class="sec">Bill breakdown</div>
       <div class="bill" id="v-bill"></div>
       <div class="card split" id="v-split" hidden></div>
+      <div id="v-picks-box" hidden>
+        <div class="sec">What to buy</div>
+        <div class="cards" id="v-picks"></div>
+        <small class="muted">Fees and card offers come from your saved settings, so the app's final bill can differ a little.</small>
+      </div>
     </div>
   </section>
 
@@ -79,6 +99,7 @@
   </section>
 
   <nav class="tabbar" aria-label="Screens">
+    <button data-go="list" type="button" hidden><i></i>My list</button>
     <button data-go="basket" class="on" type="button"><i></i>Basket</button>
     <button data-go="agent" type="button"><i></i>Pehelwan</button>
     <button data-go="verdict" type="button"><i></i>Verdict</button>

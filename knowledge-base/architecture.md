@@ -3,7 +3,24 @@
 ## Shape
 
 One orchestrator, six agents, one step each. Agents never call each other: the orchestrator passes each result
-to the next agent. The step list and its order live in `config/gainkart.yaml`; a step can be switched off there.
+to the next agent. Each workflow's step list lives in `config/gainkart.yaml`; a step can be
+switched off there. `workflow-select` picks the workflow (`decisions/0006`).
+
+## ListParsingAgentWorkflow (no AI, on by default)
+
+```mermaid
+flowchart LR
+  list[Typed list + chosen apps] --> P[List parser] --> L[Live prices<br/>one Chrome per app] --> O[Offers] --> S[Optimiser] --> V[Verdict template]
+```
+
+- **List parser** (`agents/list_parser`): "paneer 400 g", "30 eggs", "bread x2" → items. `skills/me/synonyms.yaml` adds
+  other names (curd = dahi).
+- **Live prices** (`agents/live_prices`): apps are searched side by side; inside one app, one search at a time. Prices
+  are reused for 15 minutes. An app that blocks or asks for a login is left out and not asked again.
+- An item with no size is compared at the pack size most apps sell. Sizes that can't be compared are flagged.
+- An item no app has is left out and reported. If no app has the whole list, the 2-app split that covers it wins.
+
+## ScannedList-Intelligent-AgentWorkflow
 
 ```mermaid
 flowchart LR
@@ -38,9 +55,8 @@ The model reads and writes words. Every ₹ comes from code:
   small-cart fee → passes waive fees → best *instant* card offer (percent of item total, capped, minimum order,
   optional days). *Cashback* offers are a note, not counted. When the screenshot shows the fees for the full
   cart, the screenshot's fees win over `stores.yaml`.
-- **Split** (`agents/optimiser/agent.py`): for every pair of apps, each item goes to the cheaper one, then items
-  move one at a time while the two bills together get cheaper (fees and offer minimums make the greedy split
-  wrong sometimes). A split is recommended only when it saves at least `split_min_saving` (₹75).
+- **Split** (`agents/optimiser/agent.py`): for every pair of apps, every division of up to 12 shared items is
+  priced, so the answer is exact; longer lists start from many splits and move or swap items while the bills get cheaper. A split is recommended only when it saves at least `split_min_saving` (₹75).
 - **Verdict guard** (`agents/verdict/agent.py`): every ₹ in the model's sentence must be a number from the facts;
   otherwise the template sentence is used.
 

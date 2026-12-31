@@ -18,7 +18,7 @@ class BasketItem:
 class Basket:
     items: list[BasketItem]
     protein_g_day: float | None = None
-    source: str = "model"          # model | sample | given
+    source: str = "model"          # model | sample | given | typed
 
     @classmethod
     def from_dict(cls, d: dict, source: str = "given") -> Basket:
@@ -90,7 +90,7 @@ class StepResult:
 class Event:
     """One line of the live run feed the phone shows."""
     step: str
-    status: str                    # running | done | failed | skipped | finished
+    status: str                    # running | progress | done | failed | skipped | finished
     why: list[str] = field(default_factory=list)
     output: Any = None
     ms: int = 0
@@ -106,6 +106,8 @@ class RunContext:
     plan_text: str | None = None
     basket: Basket | None = None
     sample_carts: bool = False
+    list_text: str | None = None       # the typed list, one item per line
+    apps: list[str] = field(default_factory=list)      # apps picked on the phone
 
 
 def _num(v) -> float | None:

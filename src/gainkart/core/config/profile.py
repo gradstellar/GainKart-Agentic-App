@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -48,6 +48,8 @@ class Profile:
     stores: dict
     reasons: Reasons
     toggles_path: Path
+    synonyms: list[list[str]] = field(default_factory=list)
+    fixed_toggles: dict | None = None      # set while one step runs, so the file is read once
 
     @property
     def apps(self) -> list[str]:
@@ -57,6 +59,8 @@ class Profile:
         return self.stores.get(app, {}).get("label", app.title())
 
     def toggles(self) -> dict:
+        if self.fixed_toggles is not None:
+            return self.fixed_toggles
         try:
             return json.loads(self.toggles_path.read_text())
         except (OSError, ValueError):
@@ -98,4 +102,5 @@ def load_profile(skill_dir: Path, data_dir: Path) -> Profile:
         stores=_yaml(src["stores.yaml"]),
         reasons=Reasons(_yaml(skill_dir / "reasons.yaml")),
         toggles_path=data_dir / "toggles.json",
+        synonyms=_yaml(skill_dir / "synonyms.yaml") or [],
     )

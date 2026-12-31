@@ -18,12 +18,12 @@ class VerdictAgent(BaseAgent):
     def run(self, ctx: RunContext, plan: Plan) -> StepResult:
         res = StepResult(step=self.name, ok=True)
         with self.timed(res):
-            if not plan.winner:
-                res.ok, res.output = False, "Kisi bhi app mein poori list nahi mili. Missing items add karke dobara try karo."
+            template = self._template(plan)
+            if self.llm is None or not plan.winner:         # no-AI workflow, or nothing for the model to compare
+                res.output = template
+                res.why.append(template)
                 return res
             label, w = self.p.label, plan.bills[plan.winner]
-            template = self.why("verdict.fallback", app=label(plan.winner), total=w.total,
-                                saved=plan.saved_vs_worst, worst=label(plan.worst))
             facts = {
                 "winner": label(plan.winner), "total": w.total, "card_used": w.card,
                 "saved_vs_costliest": plan.saved_vs_worst, "costliest": label(plan.worst),
@@ -52,6 +52,22 @@ class VerdictAgent(BaseAgent):
                     res.error = reply.error
             res.why.append(res.output)
         return res
+
+    def _template(self, plan: Plan) -> str:
+        label = self.p.label
+        if plan.split_recommended:
+            a, b = (label(x.app) for x in plan.split)
+            if not plan.winner:
+                return self.why("verdict.split_only", a=a, b=b, total=plan.split_total)
+            return self.why("verdict.split", a=a, b=b, total=plan.split_total, saving=plan.split_saving,
+                            app=label(plan.winner))
+        if not plan.winner:
+            app = plan.ranking[0]
+            return self.why("verdict.closest", app=label(app), n=len(plan.bills[app].missing),
+                            total=plan.bills[app].total)
+        key = "verdict.fallback" if plan.worst != plan.winner else "verdict.only_one"
+        return self.why(key, app=label(plan.winner), total=plan.bills[plan.winner].total,
+                        saved=plan.saved_vs_worst, worst=label(plan.worst))
 
 
 def _numbers_ok(text: str, facts: dict) -> bool:

@@ -5,7 +5,8 @@ Rules for anyone changing this repo, people and coding agents.
 - **Code does the maths.** No ₹ amount may come from a model. Bills, offers, splits and rankings are code
   (`knowledge-base/decisions/0001`).
 - **One agent, one step.** Agents don't call each other; the orchestrator passes results. A new step = an agent
-  folder + an entry in `config/gainkart.yaml` + a title in `orchestrator/run.py`.
+  folder + an entry under its workflow in `config/gainkart.yaml` + a title in `orchestrator/run.py`.
+- **No AI in `ListParsingAgentWorkflow`.** Its config says `ai: false`; no step in it may call a model.
 - **Every agent has a fallback** for when the model is off. `GAINKART_BACKEND=fake` must run end to end.
 - **Reasons** come from `skills/<profile>/reasons.yaml` only. Never type a "why" sentence in code.
 - **Prompts:** no prompt text in Python. A change is a new `prompts/<name>_v<N>.md`, pinned in config.

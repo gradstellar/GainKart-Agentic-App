@@ -1,4 +1,19 @@
 # Every "why" sentence GainKart shows. Code fills the {placeholders}; never type a reason in code.
+list:
+  read: "Read {n} items from your list."
+  unread: "Could not read: {lines}. Write it like 'paneer 400 g'."
+  no_size: "No size given for {items}, so I'll compare the same pack size in each app where I can."
+  empty: "Your list is empty. Add items like 'paneer 400 g'."
+  too_long: "Your list has {n} items; the limit is {limit}. Split it into two runs."
+live:
+  found: "{app}: found {n} of {of} items."
+  left_out: "{app} is left out: {note}"
+  not_found: "{app}: could not get {items}."
+  assumed: "No size given, so I compared: {items}."
+  check: "Pack sizes could not be compared for {items}. Check them before you order."
+  nothing: "No prices from the apps you picked."
+  no_apps: "Pick at least one app."
+  busy: "A price check is already running. Wait for it to finish."
 basket:
   from_model: "Read your diet plan: {n} items for the week, about {protein} g protein a day."
   fallback: "Model is off, so I used your saved sample list ({n} items)."
@@ -13,6 +28,7 @@ match:
   by_model: "{app}: {n} items matched by Pehelwan (different names, same product)."
   qty_scaled: "{app}: '{line}' is {factor}x of what your plan needs, so its price was scaled."
   missing: "{app}: {items} not in the cart."
+  nowhere: "No app has {items}, so it is left out of the comparison."
 offers:
   card_applied: "{app}: {card} gives {percent}% off up to ₹{cap} on ₹{min_order}+. Saves ₹{amount}."
   card_below_min: "{app}: {card} needs ₹{min_order}+, this cart is ₹{base}."
@@ -22,11 +38,19 @@ offers:
   pass_waived: "{app}: {pass_name} waives the {fee} fee."
   screenshot_fees: "{app}: fees taken from your screenshot."
 optimise:
+  only_one: "Only {app} had the whole list: ₹{total}."
+  split_only: "No single app has everything. {a} + {b} together do: ₹{total}."
+  closest: "No app has everything. {app} is closest with {have} of {n} items."
+  nothing: "No prices to compare."
   winner: "{app} is cheapest at ₹{total}, ₹{saved} less than {worst}."
   incomplete: "{app} is missing {n} item(s), so it can't win on its own."
   split_better: "Split {a} + {b}: ₹{total}. Saves ₹{saving} more, over your ₹{limit} rule. Worth two riders."
   split_skipped: "Split {a} + {b}: ₹{total}. Saves only ₹{saving}, under your ₹{limit} rule. Skipped."
   split_none: "No split beats ordering from one app."
 verdict:
+  split: "Split it: {a} + {b} for ₹{total}. That is ₹{saving} less than {app} alone."
+  split_only: "Split it: {a} + {b} for ₹{total}. No single app has the whole list."
+  closest: "{app} comes closest: ₹{total}, with {n} item(s) missing."
+  only_one: "Order on {app}: ₹{total}. It is the only app with the whole list."
   fallback: "Order on {app}: ₹{total}. You save ₹{saved} compared with {worst}."
   skipped: "Step turned off in config/gainkart.yaml."

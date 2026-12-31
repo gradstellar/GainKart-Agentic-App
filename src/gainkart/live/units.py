@@ -7,7 +7,10 @@ from dataclasses import dataclass
 _UNIT = {"g": ("g", 1), "gm": ("g", 1), "gms": ("g", 1), "gram": ("g", 1), "grams": ("g", 1), "kg": ("g", 1000),
          "ml": ("ml", 1), "l": ("ml", 1000), "ltr": ("ml", 1000), "litre": ("ml", 1000), "liter": ("ml", 1000),
          "pc": ("pc", 1), "pcs": ("pc", 1), "piece": ("pc", 1), "pieces": ("pc", 1), "pack": ("pack", 1),
+         "packs": ("pack", 1), "packet": ("pack", 1), "packets": ("pack", 1), "pkt": ("pack", 1), "dozen": ("pc", 12),
          "bunch": ("bunch", 1), "bunches": ("bunch", 1), "unit": ("pc", 1), "units": ("pc", 1), "eggs": ("pc", 1)}
+
+UNIT_WORDS = tuple(_UNIT)
 
 
 @dataclass(frozen=True)

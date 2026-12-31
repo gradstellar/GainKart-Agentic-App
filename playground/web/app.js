@@ -7,7 +7,9 @@
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
                   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const state = { cfg: null, basket: store.get("gk.basket"), files: [], summary: store.get("gk.summary") };
+  const state = { cfg: null, basket: store.get("gk.basket"), files: [], summary: store.get("gk.summary"),
+    list: store.get("gk.list") || [], apps: store.get("gk.apps") };
+  const listMode = () => state.cfg?.workflow === "ListParsingAgentWorkflow";
 
   // ---------------------------------------------------------------- tabs
   function go(tab) {
@@ -16,7 +18,53 @@
     if (tab === "offers") loadHistory();
   }
   document.querySelectorAll(".tabbar button").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
-  if (location.hash && ["#basket", "#agent", "#verdict", "#offers"].includes(location.hash)) go(location.hash.slice(1));
+  const startTab = () => { if (location.hash && ["#basket", "#agent", "#verdict", "#offers"].includes(location.hash)) go(location.hash.slice(1)); else if (listMode()) go("list"); };
+
+  // ---------------------------------------------------------------- my list (typed)
+  function addLines(text) {
+    const lines = text.split(/[\n;]|,(?!\d{3}\b)/).map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) return;
+    state.list.push(...lines); store.set("gk.list", state.list); renderList();
+  }
+  function renderList() {
+    $("#l-count").textContent = state.list.length + (state.list.length === 1 ? " item" : " items");
+    const box = $("#l-items"); box.innerHTML = "";
+    state.list.forEach((line, i) => {
+      const d = el("div", "item", `<span>${esc(line)}${/\d|dozen|half|quarter/i.test(line) ? "" : "<small>no size: the same pack is compared in each app</small>"}</span>`);
+      const x = el("button", "x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove " + line);
+      x.onclick = () => { state.list.splice(i, 1); store.set("gk.list", state.list); renderList(); };
+      d.append(x); box.append(d);
+    });
+    if (!state.list.length) box.append(el("div", "card muted", "Your list is empty."));
+    $("#l-go").disabled = !state.list.length || !state.apps?.length;
+  }
+  function renderApps() {
+    const live = state.cfg.live;
+    state.apps = (state.apps || live.default_apps).filter((a) => live.apps.includes(a));
+    const box = $("#l-apps"); box.innerHTML = "";
+    live.apps.forEach((a) => {
+      const s = state.cfg.stores[a] || {}, note = live.app_notes?.[a];
+      const row = el("div", "cc", `<span class="dot" style="background:${esc(s.color)}"></span><div>${esc(s.label || a)}${note ? `<small>${esc(note)}</small>` : ""}</div>`);
+      const t = el("button", "toggle"); t.type = "button"; t.setAttribute("role", "switch"); t.setAttribute("aria-label", s.label || a);
+      t.setAttribute("aria-checked", String(state.apps.includes(a)));
+      t.onclick = () => { state.apps = state.apps.includes(a) ? state.apps.filter((x) => x !== a) : [...state.apps, a];
+        store.set("gk.apps", state.apps); renderApps(); renderList(); };
+      row.append(t); box.append(row);
+    });
+  }
+  $("#l-form").addEventListener("submit", (e) => { e.preventDefault(); addLines($("#l-input").value); $("#l-input").value = ""; $("#l-input").focus(); });
+  $("#l-input").addEventListener("paste", (e) => {
+    const text = e.clipboardData.getData("text"); if (!text.includes("\n")) return;
+    e.preventDefault(); addLines(text);
+  });
+  $("#l-go").addEventListener("click", () => { go("agent"); if (!$("#go").disabled) $("#go").click(); });
+  function setMode() {
+    const on = listMode();
+    document.querySelector('[data-go="list"]').hidden = !on;
+    document.querySelector('[data-go="basket"]').hidden = on;
+    $("#upload").hidden = on;
+    if (on) { $("#think").innerHTML = "<b>Pehelwan ›</b> Make your list, then start the dangal."; renderApps(); renderList(); }
+  }
 
   // ---------------------------------------------------------------- basket
   function renderBasket(b) {
@@ -73,43 +121,49 @@
   function alertLine(text) { think(text); }
 
   $("#go").addEventListener("click", async () => {
-    if (!state.files.length && !$("#sample").checked) { think("Add at least one screenshot, or tick 'Use sample carts'."); return; }
+    if (listMode()) {
+      if (!state.list.length) { think("Your list is empty. Add items on the My list tab."); return; }
+      if (!state.apps.length) { think("Pick at least one app on the My list tab."); return; }
+    } else if (!state.files.length && !$("#sample").checked) { think("Add at least one screenshot, or tick 'Use sample carts'."); return; }
     renderSteps();
     const btn = $("#go"); btn.disabled = true; btn.textContent = "Dangal in progress…";
     const t0 = performance.now(); let running = true;
     (function tick() { if (!running) return; $("#timer").textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s"; requestAnimationFrame(tick); })();
     const fd = new FormData();
-    if (state.basket) fd.append("basket", JSON.stringify({ ...state.basket, source: "given" }));
-    fd.append("sample", $("#sample").checked ? "true" : "false");
-    state.files.forEach((f) => fd.append("files", f, f.name));
+    if (listMode()) { fd.append("list_text", state.list.join("\n")); fd.append("apps", state.apps.join(",")); }
+    else if (state.basket) fd.append("basket", JSON.stringify({ ...state.basket, source: "given" }));
+    fd.append("sample", !listMode() && $("#sample").checked ? "true" : "false");
+    if (!listMode()) state.files.forEach((f) => fd.append("files", f, f.name));
     try {
       const r = await fetch("/api/runs", { method: "POST", body: fd });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "error " + r.status);
       const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = "";
       for (;;) {
         const { value, done } = await reader.read(); if (done) break;
         buf += dec.decode(value, { stream: true });
         let i; while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (line.trim()) await onEvent(JSON.parse(line)); }
       }
-    } catch (e) { think("Lost the connection to the laptop: " + e.message); }
+    } catch (e) { think("The run stopped: " + e.message); }
     running = false; btn.disabled = false; btn.textContent = "Start dangal again";
   });
 
   async function onEvent(ev) {
     if (ev.step === "run") {
       state.summary = ev.output; store.set("gk.summary", ev.output);
-      renderVerdict(ev.output);
-      if (ev.output.winner) setTimeout(() => go("verdict"), reduce ? 0 : 900);
+      store.set("gk.stale", false); renderVerdict(ev.output);
+      if (ev.output.apps.length) setTimeout(() => go("verdict"), reduce ? 0 : 900);
       return;
     }
     const d = $("#step-" + ev.step); if (!d) return;
+    if (ev.status === "progress") { $("#em-" + ev.step).textContent = `${ev.output.done} of ${ev.output.of} searches done`; think(ev.why[0]); return; }
     d.className = "step " + ({ running: "run", done: "done", failed: "failed", skipped: "skipped" }[ev.status] || "");
     const em = $("#em-" + ev.step);
     if (ev.status === "running") { em.textContent = "working…"; think(stepHint(ev.step)); }
-    if (ev.why?.length) { const say = ev.why.filter((w) => !w.startsWith("Note:")); em.textContent = say[0] || ev.why[0]; think(say[say.length - 1] || ev.why[0]); }
+    if (ev.why?.length) { const say = ev.why.filter((w) => !w.startsWith("Note:")); const last = say[say.length - 1] || ev.why[0]; em.textContent = ev.status === "failed" ? last : ev.step === "live_prices" ? say.join(" ") : say[0] || ev.why[0]; think(last); }
     if (ev.ms) $("#ms-" + ev.step).textContent = ev.ms < 1000 ? ev.ms + " ms" : (ev.ms / 1000).toFixed(1) + " s";
     if (!reduce && ev.status !== "running") await new Promise((r) => setTimeout(r, 450));   // let the eye follow
   }
-  const stepHint = (s) => ({ basket: "Reading your diet plan…", read_carts: "Reading prices from your screenshots…",
+  const stepHint = (s) => ({ parse_list: "Reading your list…", live_prices: "Opening the apps. This takes about 8 seconds an item…", basket: "Reading your diet plan…", read_carts: "Reading prices from your screenshots…",
     match: "Checking 200 g ×2 is the same as 400 g…", offers: "Applying your cards and the fees…",
     optimise: "Trying every 2-app split…", verdict: "Writing it in simple words…" }[s] || "Working…");
 
@@ -121,13 +175,21 @@
   }
   function renderVerdict(s) {
     if (!s || !s.apps?.length) { $("#v-empty").hidden = false; $("#v-body").hidden = true; return; }
-    $("#v-empty").hidden = true; $("#v-body").hidden = false;
-    const w = s.apps.find((a) => a.app === s.winner);
-    $("#v-title").textContent = w ? "Order on " + w.label : "No full cart";
-    if (w) {
+    $("#v-empty").hidden = true; $("#v-body").hidden = false; $("#v-stale").hidden = !store.get("gk.stale");
+    const label = (a) => s.apps.find((x) => x.app === a)?.label || state.cfg?.stores?.[a]?.label || a;
+    const split = s.split?.recommended ? s.split : null;
+    const w = s.apps.find((a) => a.app === s.winner) || (split ? null : s.apps[0]);
+    $("#v-title").textContent = split ? "Split: " + split.bills.map((b) => label(b.app)).join(" + ") : s.winner ? "Order on " + w.label : w.label + " comes closest";
+    if (split) {
+      $("#v-app").textContent = split.bills.map((b) => `${label(b.app)} ${rupee(b.total)}`).join(" + ");
+      countUp($("#v-total"), split.total);
+      $("#v-saved").textContent = split.saving ? `You save ${rupee(split.saving)} vs ${label(s.winner)} alone` : "No single app has the whole list";
+    } else {
       $("#v-app").innerHTML = `<span class="dot" style="background:${esc(w.color)}"></span>${esc(w.label)}${w.card ? " · " + esc(w.card) : ""}`;
       countUp($("#v-total"), w.total);
-      $("#v-saved").innerHTML = `You save <span class="num">${rupee(s.saved_vs_worst)}</span> vs ${esc(s.apps.find((a) => a.app === s.worst)?.label || "")}` +
+      if (!s.winner) $("#v-saved").textContent = `${w.missing.length} item(s) missing`;
+      else if (s.worst === s.winner) $("#v-saved").textContent = "The only app with the whole list";
+      else $("#v-saved").innerHTML = `You save <span class="num">${rupee(s.saved_vs_worst)}</span> vs ${esc(s.apps.find((a) => a.app === s.worst)?.label || "")}` +
         (s.rupees_per_10g_protein ? ` · <span class="num">${rupee(s.rupees_per_10g_protein)}</span> per 10 g protein` : "");
     }
     $("#v-say").textContent = s.verdict || "";
@@ -144,16 +206,36 @@
     (s.why || []).forEach((t) => why.append(el("div", null, `<span>${esc(t)}</span>`)));
     (w?.why || []).filter((t) => !/screenshot/.test(t)).forEach((t) => why.append(el("div", null, `<span>${esc(t)}</span>`)));
     const bill = $("#v-bill"); bill.innerHTML = "";
-    (w?.lines || []).forEach((l) => bill.append(el("div", l.amount < 0 ? "minus" : null, `<span>${esc(l.label)}</span><span>${l.amount < 0 ? "−" : ""}${rupee(Math.abs(l.amount))}</span>`)));
-    if (w) bill.append(el("div", "tot", `<span>To pay</span><span>${rupee(w.total)}</span>`));
+    (split ? split.bills : [w]).forEach((b) => {
+      if (split) bill.append(el("div", null, `<b>${esc(label(b.app))}</b>`));
+      b.lines.forEach((l) => bill.append(el("div", l.amount < 0 ? "minus" : null, `<span>${esc(l.label)}</span><span>${l.amount < 0 ? "−" : ""}${rupee(Math.abs(l.amount))}</span>`)));
+    });
+    bill.append(el("div", "tot", `<span>To pay</span><span>${rupee(split ? split.total : w.total)}</span>`));
     const sp = $("#v-split");
-    if (s.split && s.split.saving > 0) {
+    if (s.split && (s.split.saving > 0 || split)) {
       sp.hidden = false;
       const names = s.split.bills.map((b) => state.cfg?.stores?.[b.app]?.label || b.app).join(" + ");
-      sp.innerHTML = `<b>${s.split.recommended ? "Split recommended" : "Split checked"}:</b> ${esc(names)} = <span class="num">${rupee(s.split.total)}</span>, saves <span class="num">${rupee(s.split.saving)}</span> more.` +
+      sp.innerHTML = `<b>${s.split.recommended ? "Split recommended" : "Split checked"}:</b> ${esc(names)} = <span class="num">${rupee(s.split.total)}</span>${s.split.saving > 0 ? `, saves <span class="num">${rupee(s.split.saving)}</span> more` : ""}.` +
         `<br><span class="muted">${s.split.bills.map((b) => `${esc(state.cfg?.stores?.[b.app]?.label || b.app)}: ${b.keys.length} items, ${rupee(b.total)}`).join(" · ")}</span>`;
     } else sp.hidden = true;
+    renderPicks(s, split, w);
   }
+  const PICK_STATUS = { no_match: "no matching product", no_results: "not found", out_of_stock: "out of stock", login_needed: "needs login on the laptop", blocked: "blocked the check", error: "could not check" };
+  function renderPicks(s, split, w) {
+    $("#v-picks-box").hidden = !s.picks?.length;
+    const box = $("#v-picks"); box.innerHTML = "";
+    (s.picks || []).forEach((p) => {
+      const buyAt = split ? split.bills.find((b) => b.keys.includes(p.key))?.app : w?.app;
+      const card = el("div", "pick", `<b>${esc(p.name)} <small>${esc(p.assumed ? `${p.assumed} (you gave no size)` : p.qty)}</small></b>`);
+      Object.entries(p.apps).forEach(([a, c]) => {
+        const text = c.used ? `${esc(label2(a))}: ${c.packs > 1 ? c.packs + " × " : ""}${esc(c.name)}${c.pack ? " (" + esc(c.pack) + ")" : ""}` : `${esc(label2(a))}: ${esc(PICK_STATUS[c.status] || "left out")}`;
+        card.append(el("div", "opt" + (c.used && a === buyAt ? " best" : ""), `<span>${text}</span><span class="num">${c.used ? rupee(c.cost) : "–"}</span>`));
+      });
+      if (Object.values(p.apps).some((c) => c.check)) card.append(el("div", "warn", "Pack sizes could not be compared. Check this one."));
+      box.append(card);
+    });
+  }
+  const label2 = (a) => state.cfg?.stores?.[a]?.label || a;
 
   // ---------------------------------------------------------------- offers + history
   function renderOffers(cfg) {
@@ -163,7 +245,8 @@
         const row = el("div", "cc", `<div class="chip"></div><div>${esc(c.name)}<small>${esc(sub(c))}</small></div>`);
         const t = el("button", "toggle"); t.type = "button"; t.setAttribute("role", "switch"); t.setAttribute("aria-checked", String(!!c.active)); t.setAttribute("aria-label", c.name);
         t.onclick = async () => { const on = t.getAttribute("aria-checked") !== "true"; t.setAttribute("aria-checked", String(on));
-          await fetch("/api/toggles", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: c.id, active: on }) }); };
+          await fetch("/api/toggles", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: c.id, active: on }) });
+          if (state.summary) { store.set("gk.stale", true); $("#v-stale").hidden = false; } };
         row.append(t); box.append(row);
       });
     };
@@ -188,11 +271,11 @@
     try {
       state.cfg = await (await fetch("/api/config")).json();
       $("#plan").value = state.cfg.diet_plan;
-      $("#hello").textContent = "GainKart · " + (state.cfg.backend === "fake" ? "model off" : "MuseGlimmer");
+      $("#hello").textContent = "GainKart · " + (state.cfg.backend !== "glimmer" ? "model off" : "MuseGlimmer");
       $("#agent-sub").textContent = state.cfg.agent + " · in the akhada";
-      renderOffers(state.cfg); renderSteps();
+      renderOffers(state.cfg); renderSteps(); setMode();
     } catch { think("Can't reach the laptop. Start it with `make playground`."); }
-    renderBasket(state.basket); renderVerdict(state.summary);
+    renderBasket(state.basket); renderVerdict(state.summary); startTab();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
   })();
 })();

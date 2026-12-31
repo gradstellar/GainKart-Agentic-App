@@ -38,7 +38,7 @@ Status: ✅ done · 🟡 in progress · ⬜ to do
 |---|---|
 | P2-01 | Live search per app in a normal Chrome window with your saved location/login, slow, one at a time. ✅ Blinkit · 🟡 Zepto (login once) · ⛔ Instamart (403) |
 | P2-02 | Search each basket item, pick the pack that fits the plan, read price and stock ✅ |
-| P2-03 | The same steps after "fetch" are reused (match → offers → optimise → verdict) ⬜ next |
+| P2-03 | The same steps after "fetch" are reused (offers → optimise → verdict), from a typed list, with no AI ✅ `ListParsingAgentWorkflow` |
 | P2-04 | Offer terms read from the bank/app offer page into `offers.yaml` (with a human check) |
 
 ### Phase 3: phone polish ⬜
