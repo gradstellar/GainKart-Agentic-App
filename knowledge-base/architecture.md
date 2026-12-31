@@ -63,6 +63,7 @@ summary the phone shows. The playground sends them as NDJSON lines; the phone re
 | `skills/me/stores.yaml` | each app's fees |
 | `skills/me/reasons.yaml` | every "why" sentence; code never types a reason |
 | `prompts/*_v1.md` | the four prompts; a change is a new `_v2` file pinned in config |
+| `data/profiles/me/` | your real copies of the profile, plan, basket, offers and stores files; each replaces its sample |
 | `data/toggles.json` | card/pass on-off switches from the phone (YAML stays hand-edited) |
 
 ## Model hosts

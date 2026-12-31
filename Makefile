@@ -1,4 +1,4 @@
-.PHONY: install lint test check playground sample hosts
+.PHONY: install lint test check playground sample hosts profile
 
 install:            ## venv + deps
 	uv sync --extra dev -p 3.12
@@ -13,6 +13,9 @@ check: lint test
 
 playground:         ## http://<laptop-ip>:8795, open it on your phone (same Wi-Fi)
 	uv run gainkart playground
+
+profile:            ## copy the samples to data/profiles/me/ (git-ignored) for your real details
+	uv run gainkart init-profile
 
 sample:             ## run the whole agent on the sample carts, in the terminal
 	uv run gainkart run --sample
