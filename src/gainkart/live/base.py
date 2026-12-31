@@ -32,6 +32,6 @@ class LiveResult:
     app: str
     query: str
     products: list[Product]
-    status: str = "ok"            # ok | blocked | no_results | error
+    status: str = "ok"            # ok | blocked | login_needed | wrong_location | no_results | error
     note: str | None = None
     location: str | None = None

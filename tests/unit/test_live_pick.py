@@ -1,5 +1,6 @@
 from gainkart.agents.live_prices import pick
 from gainkart.core.contracts import BasketItem
+from gainkart.live import sites
 from gainkart.live.base import Product
 from gainkart.live.units import parse_qty
 
@@ -45,3 +46,20 @@ def test_cheapest_for_plan_quantity_and_stock_first():
                        P("Cheap Paneer", "400 g", 150, stock=False)], AVOID)
     assert rows[0]["product"].name == "Gowardhan Paneer" and rows[0]["cost"] == 175
     assert rows[-1]["product"].name == "Cheap Paneer"
+
+
+def test_blinkit_prices_from_another_place_are_refused(monkeypatch):
+    """Seen live on 31 Dec: Blinkit kept searching the old saved location after profile.yaml changed."""
+    class Ctx:
+        def add_cookies(self, c): ...
+        def add_init_script(self, s): ...
+
+    body = {"cart_item": {"product_id": 1, "unit": "200 g", "price": 90, "display_name": "Paneer", "inventory": 5}}
+    b = sites.Blinkit()
+    b.prepare(Ctx(), {"lat": 19.05, "lon": 72.85})
+    for lat, status in (("19.0912", "wrong_location"), ("19.0501", "ok")):
+        def fake(page, url, part, wait, hdr, lat=lat):
+            hdr.update(lat=lat, lon="72.85")
+            return [body], 200, ""
+        monkeypatch.setattr(sites, "search_json", fake)
+        assert b.search(None, "paneer", 0).status == status

@@ -16,3 +16,9 @@
 
 - Set the Zepto address (`gainkart live --setup --apps zepto`): it must match `profile.yaml` for a fair comparison.
 - Product choice is by name and price only, so brand and quality can differ between apps.
+
+## Update: Blinkit kept the old location (same day)
+
+Blinkit's own saved spot (localStorage `location`) wins over the cookies set from `profile.yaml`, so a changed location was
+ignored after the first run. The old spot is now removed before searching, and if the search still runs more than about
+2 km from the profile's location, the app is left out (`wrong_location`).

@@ -102,7 +102,7 @@ def test_split_when_no_app_has_everything(list_settings, shops):
     assert "Split it" in out["verdict"]
 
 
-@pytest.mark.parametrize("stop", ["blocked", "login_needed"])
+@pytest.mark.parametrize("stop", ["blocked", "login_needed", "wrong_location"])
 def test_app_that_says_no_is_left_out_and_not_asked_again(list_settings, shops, stop):
     s = shops(blinkit=Shop("blinkit", {"Paneer": [("Paneer", "400 g", 180)], "Eggs": [("Eggs", "30 pcs", 210)]}),
               instamart=Shop("instamart", {}, stop=stop))
