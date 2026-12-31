@@ -2,14 +2,28 @@
 profile: me
 agent_name: Jugaadu Pehelwan
 
-# The steps the orchestrator runs, in order. Turn one off with enabled: false.
-steps:
-  - {name: basket,      enabled: true}   # diet plan -> weekly list (model)
-  - {name: read_carts,  enabled: true}   # cart screenshots -> prices and fees (model, vision)
-  - {name: match,       enabled: true}   # cart lines -> basket items (names first, model for the rest)
-  - {name: offers,      enabled: true}   # fees + card offers -> final bill per app (code)
-  - {name: optimise,    enabled: true}   # single app vs 2-app split (code)
-  - {name: verdict,     enabled: true}   # plain-words reason (model, template fallback)
+# Which workflow the app runs. Change this one line and restart.
+workflow-select: ListParsingAgentWorkflow     # or: ScannedList-Intelligent-AgentWorkflow
+
+# Each workflow's steps, in order. Turn one off with enabled: false. ai: false means no model is ever called.
+workflows:
+  ListParsingAgentWorkflow:                    # type a list, pick the apps, get the decision
+    ai: false
+    steps:
+      - {name: parse_list,  enabled: true}     # your typed list -> items and quantities (code)
+      - {name: live_prices, enabled: true}     # each app's search page -> best product per item (code, Chrome)
+      - {name: offers,      enabled: true}     # fees + card offers -> final bill per app (code)
+      - {name: optimise,    enabled: true}     # single app vs 2-app split (code)
+      - {name: verdict,     enabled: true}     # plain-words decision (template)
+  ScannedList-Intelligent-AgentWorkflow:       # diet plan + cart screenshots, read by the model
+    ai: true
+    steps:
+      - {name: basket,      enabled: true}     # diet plan -> weekly list (model)
+      - {name: read_carts,  enabled: true}     # cart screenshots -> prices and fees (model, vision)
+      - {name: match,       enabled: true}     # cart lines -> basket items (names first, model for the rest)
+      - {name: offers,      enabled: true}     # fees + card offers -> final bill per app (code)
+      - {name: optimise,    enabled: true}     # single app vs 2-app split (code)
+      - {name: verdict,     enabled: true}     # plain-words reason (model, template fallback)
 
 prompts:            # files in prompts/, a change is a new _v<N> file pinned here
   basket: basket_v1
@@ -28,14 +42,20 @@ images:
 
 live:
   apps: [blinkit, zepto, instamart]
+  default_apps: [blinkit, zepto]     # ticked the first time you open the app
+  app_notes:                         # shown under the app's name on the list screen
+    zepto: set its address (and login) once on the laptop
+    instamart: blocks automatic price checks
+  max_items: 25
+  reuse_min: 15            # a price checked this recently is reused, so a second run is instant
   headless: false          # a normal Chrome window, parked off-screen; the sites block hidden browsers more
-  pause_s: 1.5             # wait between searches: one person's pace, never parallel
+  pause_s: 1.5             # wait between searches: one person's pace, never parallel inside one app
   page_wait_ms: 6000       # time for a search page to load its results
   candidates: 3            # products shown per item and app
   # A product matches an item only if every word of the item's name (or of one alias) is in the product name.
   # Products with these words are skipped unless the item itself says them (flavoured yogurt, choco peanut butter).
   avoid_words: [flavoured, flavored, chocolate, choco, strawberry, mango, dressing, sauce, chips, cookies, shake,
-                spread, bar, masala, pickle, cake]
+                spread, bar, masala, pickle, cake, raw]
 
 playground:
   host: 0.0.0.0          # 0.0.0.0 so your phone on the same Wi-Fi can open it

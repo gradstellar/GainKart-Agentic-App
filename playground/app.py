@@ -2,8 +2,10 @@
 
     GET  /                     the app
     GET  /api/config           profile, cards, passes, store fees, the step list
-    POST /api/basket           {plan_text?} -> basket (step 1 only)
-    POST /api/runs             multipart: basket (JSON), sample (bool), files[] -> NDJSON event stream
+    POST /api/basket           {plan_text?} -> basket (step 1 of the scanned workflow)
+    POST /api/runs             multipart -> NDJSON event stream
+                               list workflow: list_text, apps (comma list)
+                               scanned workflow: basket (JSON), sample (bool), files[]
     POST /api/toggles          {id, active} -> switch a card or pass on/off (data/toggles.json)
     GET  /api/runs             recent runs"""
 from __future__ import annotations
@@ -12,7 +14,7 @@ import json
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -25,7 +27,7 @@ from gainkart.orchestrator.run import TITLES as STEP_TITLES
 
 WEB = Path(__file__).parent / "web"
 S = load_settings()
-BACKEND = make_backend(S)
+BACKEND = make_backend(S) if S.ai else None
 app = FastAPI(title="GainKart")
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 
@@ -53,7 +55,9 @@ def sw():
 def config():
     p = load_profile(S.skill_dir, S.data_dir)
     return {"agent": S.agent_name, "profile": p.me, "diet_plan": p.diet_plan, "cards": p.cards(),
-            "passes": p.passes(), "stores": p.stores, "backend": S.backend,
+            "passes": p.passes(), "stores": p.stores, "backend": S.backend if S.ai else "none",
+            "workflow": S.workflow, "ai": S.ai,
+            "live": {k: S.live.get(k) for k in ("apps", "default_apps", "app_notes", "reuse_min")},
             "model_hosts": [u.split("//")[-1].split("/")[0] for u in S.llm_urls],
             "steps": [{**s, "title": STEP_TITLES.get(s["name"], s["name"])} for s in S.steps]}
 
@@ -84,12 +88,17 @@ def toggles(body: ToggleIn):
 
 @app.post("/api/runs")
 async def runs(basket: Annotated[str, Form()] = "", sample: Annotated[bool, Form()] = False,
-               files: Annotated[list[UploadFile] | None, File()] = None):
+               files: Annotated[list[UploadFile] | None, File()] = None,
+               list_text: Annotated[str, Form()] = "", apps: Annotated[str, Form()] = ""):
     files = files or []
     images = [(f.filename or f"shot-{i}.png", await f.read()) for i, f in enumerate(files)]
-    b = Basket.from_dict(json.loads(basket)) if basket.strip() else None
+    try:
+        b = Basket.from_dict(json.loads(basket)) if basket.strip() else None
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        raise HTTPException(400, "The saved list is damaged. Make your list again.") from e
     o = _orch()
-    ctx = o.new_context(images=images, basket=b, sample_carts=sample or not images)
+    ctx = o.new_context(images=images, basket=b, sample_carts=sample or not images,
+                        list_text=list_text, apps=[a.strip() for a in apps.split(",") if a.strip()])
 
     def feed():
         for ev in o.stream(ctx):

@@ -20,6 +20,15 @@ class PriceTable:
     prices: dict[str, dict[str, float]] = field(default_factory=dict)      # app -> key -> ₹
     detail: dict[str, list[dict]] = field(default_factory=dict)            # app -> [{line, key, factor, by}]
     missing: dict[str, list[str]] = field(default_factory=dict)            # app -> keys not in the cart
+    unavailable: list[str] = field(default_factory=list)                   # keys no app has
+
+    def drop_unavailable(self) -> None:
+        """An item no app has must not stop the comparison: leave it out for every app and report it."""
+        if not any(self.prices.values()):
+            return
+        in_all = set.intersection(*(set(m) for m in self.missing.values()))
+        self.unavailable = [k for k in next(iter(self.missing.values())) if k in in_all]
+        self.missing = {a: [k for k in m if k not in in_all] for a, m in self.missing.items()}
 
 
 class MatcherAgent(BaseAgent):
@@ -53,6 +62,9 @@ class MatcherAgent(BaseAgent):
                 if table.missing[app]:
                     res.why.append(self.why("match.missing", app=self.p.label(app),
                                             items=", ".join(names[k] for k in table.missing[app])))
+            table.drop_unavailable()
+            if table.unavailable:
+                res.why.append(self.why("match.nowhere", items=", ".join(names[k] for k in table.unavailable)))
             res.output = table
         return res
 
