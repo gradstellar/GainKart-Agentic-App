@@ -25,7 +25,7 @@ from gainkart.live.browser import chrome
 from gainkart.live.sites import SITES
 from gainkart.live.units import parse_qty
 
-STOPPED = ("blocked", "login_needed")          # the site said no: stop asking, and leave the app out
+STOPPED = ("blocked", "login_needed", "wrong_location")      # stop asking, and leave the app out
 _BUSY = threading.Lock()                       # a Chrome profile can only be open once
 _RECENT: dict[tuple, tuple[float, LiveResult]] = {}
 

@@ -17,11 +17,22 @@ def _walk(o):
             yield from _walk(v)
 
 
+FAR = 0.02          # degrees, about 2 km: further than this is another delivery area
+
+
 class Blinkit:
     app = "blinkit"
+    want: tuple[float, float] | None = None
 
     def prepare(self, ctx, loc: dict) -> str:
-        """Blinkit keeps the delivery spot in cookies; set them from profile.yaml."""
+        """Set the delivery spot from profile.yaml. Blinkit reads its cookies, but a spot it saved in localStorage on an
+        earlier run wins over them, so an old one is removed first."""
+        self.want = (float(loc["lat"]), float(loc["lon"]))
+        ctx.add_init_script("""(() => { try {
+            if (!location.hostname.endsWith("blinkit.com")) return;
+            const c = JSON.parse(localStorage.getItem("location") || "null")?.coords;
+            if (c && (Math.abs(c.lat - LAT) > 0.0005 || Math.abs(c.lon - LON) > 0.0005)) localStorage.removeItem("location");
+        } catch {} })()""".replace("LAT", str(self.want[0])).replace("LON", str(self.want[1])))
         ctx.add_cookies([{"name": n, "value": str(v), "domain": "blinkit.com", "path": "/"}
                          for n, v in (("gr_1_lat", loc["lat"]), ("gr_1_lon", loc["lon"]),
                                       ("gr_1_locality", loc.get("label", "")))])
@@ -47,6 +58,9 @@ class Blinkit:
         res = _result(self.app, query, out, status, text)
         if hdr.get("lat"):
             res.location = f"searched at lat {hdr['lat']}, lon {hdr.get('lon')}"
+            if self.want and _far(self.want, hdr):
+                return LiveResult(self.app, query, [], "wrong_location",
+                                  "Blinkit searched a different place from the one in your profile.", res.location)
         return res
 
 
@@ -103,6 +117,11 @@ class Instamart:
 
 
 SITES = {s.app: s for s in (Blinkit(), Zepto(), Instamart())}
+
+
+def _far(want: tuple[float, float], hdr: dict) -> bool:
+    lat, lon = _f(hdr.get("lat")), _f(hdr.get("lon"))
+    return lat is None or lon is None or abs(lat - want[0]) > FAR or abs(lon - want[1]) > FAR
 
 
 def _f(v, div: float = 1) -> float | None:

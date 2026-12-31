@@ -220,7 +220,7 @@
     } else sp.hidden = true;
     renderPicks(s, split, w);
   }
-  const PICK_STATUS = { no_match: "no matching product", no_results: "not found", out_of_stock: "out of stock", login_needed: "needs login on the laptop", blocked: "blocked the check", error: "could not check" };
+  const PICK_STATUS = { no_match: "no matching product", no_results: "not found", out_of_stock: "out of stock", login_needed: "needs login on the laptop", blocked: "blocked the check", wrong_location: "searched the wrong place", error: "could not check" };
   function renderPicks(s, split, w) {
     $("#v-picks-box").hidden = !s.picks?.length;
     const box = $("#v-picks"); box.innerHTML = "";
