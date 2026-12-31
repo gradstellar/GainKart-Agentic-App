@@ -109,14 +109,25 @@ button:focus-visible,textarea:focus-visible,summary:focus-visible,label:focus-wi
 .check{display:flex;gap:8px;align-items:center;font-size:14px}
 .check input{accent-color:var(--rasp)}
 
-/* ---- price check: one line per app, length = searches done */
-.race{display:grid;gap:15px}
-.lane{display:grid;grid-template-columns:1fr auto;gap:7px 10px;font-weight:600;font-size:14.5px}
+/* ---- price race: one cart per app, --p = share of its searches done */
+.race{display:grid;gap:10px}
+.lane{--p:0;--x:calc(var(--p)*(100% - 62px));display:grid;grid-template-columns:1fr auto;gap:0 10px;font-weight:600;font-size:14.5px}
 .lane span{color:var(--mut);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums}
-.lane .tr{grid-column:1/-1;height:10px;border-radius:5px;background:var(--tint);overflow:hidden}
-.lane .fl{height:100%;border-radius:5px;width:4%;background:var(--c);transition:width .8s var(--ease);position:relative;overflow:hidden}
-.lane.go .fl::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#FFFFFF8C,transparent);animation:shine 1.3s linear infinite}
-@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.lane .tr{grid-column:1/-1;height:52px;position:relative;border-bottom:4px solid var(--tint)}
+.lane .fl{position:absolute;left:0;bottom:-4px;height:4px;border-radius:2px;width:calc(var(--x) + 22px);background:var(--c);transition:width .9s var(--ease)}
+.lane .flag{position:absolute;right:0;bottom:0;width:3px;height:40px;border-radius:2px;background:var(--plum)}
+.lane .flag::before{content:"";position:absolute;right:3px;top:0;width:18px;height:12px;background:conic-gradient(var(--plum) 25%,#FFF 0 50%,var(--plum) 0 75%,#FFF 0) 0 0/6px 6px;outline:1px solid var(--plum)}
+.racer{position:absolute;left:var(--x);bottom:-1px;width:44px;transition:left .9s var(--ease)}
+.racer svg{display:block;width:100%;overflow:visible;transform-origin:50% 100%}
+.lane.go .racer svg{animation:drive .5s ease-in-out infinite}
+.lane.go .wheel{animation:spin .5s linear infinite}
+.lane.go .racer::before{content:"";position:absolute;right:calc(100% - 1px);top:14px;width:18px;height:16px;opacity:0;
+  background:linear-gradient(var(--c),var(--c)) 0 0/100% 2px no-repeat,linear-gradient(var(--c),var(--c)) 100% 7px/60% 2px no-repeat,linear-gradient(var(--c),var(--c)) 100% 14px/80% 2px no-repeat;animation:whoosh .5s linear infinite}
+@keyframes drive{50%{transform:translateY(-2px) rotate(-2.5deg)}}
+@keyframes whoosh{from{opacity:.8;transform:translateX(5px)}to{opacity:0;transform:translateX(-7px)}}
+.lane.home .racer svg{animation:hop .6s .5s var(--ease)}
+.lane.out .racer{filter:grayscale(1);opacity:.5}
+.lane.out .racer svg{transform:rotate(-12deg)}
 .lane.out .fl{background:#BCAAC8}
 .steps{background:var(--card);border-radius:20px;box-shadow:var(--shade);padding:6px 16px}
 .step{display:grid;grid-template-columns:24px 1fr auto;gap:12px;padding:10px 0;position:relative}

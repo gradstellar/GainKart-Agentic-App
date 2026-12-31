@@ -33,7 +33,7 @@
     const box = $("#race"); box.hidden = !listMode(); box.innerHTML = ""; laps = {};
     if (!listMode()) return;
     state.apps.forEach((a) => {
-      const s = state.cfg.stores[a] || {}, d = el("div", "lane", `${esc(s.label || a)}<span>ready</span><div class="tr"><div class="fl"></div></div>`);
+      const s = state.cfg.stores[a] || {}, d = el("div", "lane", `${esc(s.label || a)}<span>ready</span><div class="tr"><i class="flag"></i><div class="fl"></div><div class="racer">${window.MASCOT.replaceAll("#D81E5B", esc(s.color || "#D81E5B"))}</div></div>`);
       d.style.setProperty("--c", s.color || ""); box.append(d); laps[a] = { d, n: 0 };
     });
   }
@@ -42,9 +42,9 @@
     const each = o.of / Object.keys(laps).length, note = lap.d.querySelector("span");
     if (["blocked", "login_needed", "wrong_location"].includes(o.item_status)) { lap.d.className = "lane out"; note.textContent = "sitting this one out"; return; }
     if (o.item_status !== "searching") lap.n++;
-    lap.d.className = "lane" + (lap.n < each ? " go" : "");
-    note.textContent = lap.n < each ? `${lap.n} of ${each}` : "done";
-    lap.d.querySelector(".fl").style.width = Math.max(4, (lap.n / each) * 100) + "%";
+    lap.d.className = "lane " + (lap.n < each ? "go" : "home");
+    note.textContent = lap.n < each ? `${lap.n} of ${each}` : "finished";
+    lap.d.style.setProperty("--p", Math.min(1, lap.n / each));
   }
 
   // ---------------------------------------------------------------- tabs
