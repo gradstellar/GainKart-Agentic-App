@@ -30,7 +30,7 @@ Status: ✅ done · 🟡 in progress · ⬜ to do
 | P1-08 | Phone app: Basket, Pehelwan (live steps), Verdict, Offers; installable | ✅ |
 | P1-09 | 18 offline tests; sample run equals the concept numbers (₹2,027 / ₹2,158 / ₹2,225) | ✅ |
 | P1-10 | First live run on MuseGlimmer with real screenshots | ⬜ your-model-host didn't answer on 30 Nov |
-| P1-11 | Your real diet plan, cards, pincode and app fees in `skills/me/` | ⬜ needs your input |
+| P1-11 | Your real diet plan, cards, pincode and app fees in `data/profiles/me/` (`make profile`) | ⬜ needs your input |
 
 ### Phase 2: live price agent 🟡
 

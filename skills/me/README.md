@@ -1,6 +1,8 @@
-# skills/me: your personal pack
+# skills/me: the sample pack
 
-Everything GainKart knows about you. Edit these files; no code change needed.
+**These files are public. Do not put real details here.** Run `make profile`, then edit the copies in
+`data/profiles/me/`, which git ignores. A file there replaces the sample of the same name (whole file, not merged);
+delete it to go back to the sample. `reasons.yaml` and `sample_carts/` are always read from here.
 
 | File | What it holds |
 |---|---|
@@ -11,5 +13,5 @@ Everything GainKart knows about you. Edit these files; no code change needed.
 | `stores.yaml` | each app's fees (handling, delivery, small cart) |
 | `reasons.yaml` | every "why" sentence the app shows, with placeholders |
 
-**SAMPLE** values are marked. Replace them with yours: the real diet plan, the cards you hold, and each app's
+**SAMPLE** values are marked. In your private copies, replace them with yours: the real diet plan, the cards you hold, and each app's
 current fees (they change; check the bill screen in the app).

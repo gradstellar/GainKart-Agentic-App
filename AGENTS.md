@@ -9,7 +9,8 @@ Rules for anyone changing this repo, people and coding agents.
 - **Every agent has a fallback** for when the model is off. `GAINKART_BACKEND=fake` must run end to end.
 - **Reasons** come from `skills/<profile>/reasons.yaml` only. Never type a "why" sentence in code.
 - **Prompts:** no prompt text in Python. A change is a new `prompts/<name>_v<N>.md`, pinned in config.
-- **Personal data:** screenshots and runs stay in `data/` (git-ignored). Never copy a real cart into `tests/`.
+- **Personal data:** screenshots and runs stay in `data/` (git-ignored). Real profile details go in
+  `data/profiles/<profile>/`; `skills/<profile>/` is public and holds samples only. Never copy a real cart into `tests/`.
 - **Docs:** a behaviour change adds a note in `knowledge-base/build-log/`. A choice between real options adds an
   ADR in `knowledge-base/decisions/`. Same commit as the code.
 - Run `make check` before saying a change is done.
