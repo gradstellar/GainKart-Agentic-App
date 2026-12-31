@@ -25,7 +25,7 @@ read_carts:
   unknown_app: "{file}: couldn't tell which app this is. Skipped."
 match:
   by_name: "{app}: {n} items matched by name."
-  by_model: "{app}: {n} items matched by Pehelwan (different names, same product)."
+  by_model: "{app}: {n} items matched by the AI (different names, same product)."
   qty_scaled: "{app}: '{line}' is {factor}x of what your plan needs, so its price was scaled."
   missing: "{app}: {items} not in the cart."
   nowhere: "No app has {items}, so it is left out of the comparison."

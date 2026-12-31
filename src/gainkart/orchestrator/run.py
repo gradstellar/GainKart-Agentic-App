@@ -27,13 +27,13 @@ from gainkart.core.contracts import Basket, Event, RunContext, StepResult
 
 TITLES = {
     "parse_list": "Read your list",
-    "live_prices": "Check live prices",
+    "live_prices": "Hunt for live prices",
     "basket": "Read diet plan",
     "read_carts": "Read cart screenshots",
     "match": "Match same products",
     "offers": "Apply cards and fees",
-    "optimise": "Compare single vs split cart",
-    "verdict": "Pehelwan's verdict",
+    "optimise": "One app, or split it?",
+    "verdict": "The verdict",
 }
 
 
@@ -119,7 +119,7 @@ class Orchestrator:
             app, item, status = e
             done += status != "searching"
             yield Event("live_prices", "progress", [f"{self.p.label(app)}: {item}"],
-                        {"done": done, "of": len(apps) * len(basket.items)})
+                        {"done": done, "of": len(apps) * len(basket.items), "app": app, "item_status": status})
         res.ms = round((time.perf_counter() - t0) * 1000)
         if "error" in box:
             res.ok, res.error = False, box["error"]
