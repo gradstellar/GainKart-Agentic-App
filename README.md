@@ -1,4 +1,4 @@
-<img src="playground/web/icon-192.png" width="96" alt="GainKart logo: a shopping cart with a wrestler's moustache, flexing arms and a rupee belt">
+<img src="playground/web/icon-192.png" width="96" alt="GainKart logo: a shopping cart with a handlebar moustache">
 
 # GainKart
 

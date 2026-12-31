@@ -27,13 +27,13 @@ from gainkart.core.contracts import Basket, Event, RunContext, StepResult
 
 TITLES = {
     "parse_list": "Read your list",
-    "live_prices": "Check live prices",
+    "live_prices": "Hunt for live prices",
     "basket": "Read diet plan",
     "read_carts": "Read cart screenshots",
     "match": "Match same products",
     "offers": "Apply cards and fees",
-    "optimise": "Compare single vs split cart",
-    "verdict": "Pehelwan's verdict",
+    "optimise": "One app, or split it?",
+    "verdict": "The verdict",
 }
 
 

@@ -11,67 +11,40 @@
     list: store.get("gk.list") || [], apps: store.get("gk.apps") };
   const listMode = () => state.cfg?.workflow === "ListParsingAgentWorkflow";
 
-  // ---------------------------------------------------------------- mascot, jokes, confetti
+  // ---------------------------------------------------------------- helper: moods and one-liners
   document.querySelectorAll(".mascot").forEach((m) => (m.innerHTML = window.MASCOT));
-  document.querySelectorAll(".logo span").forEach((s, i) => (s.style.animationDelay = (i % 8) * 0.05 + "s"));
-  if (sessionStorage.getItem("gk.seen") || reduce) $("#splash").remove();
-  else { sessionStorage.setItem("gk.seen", "1"); setTimeout(() => $("#splash")?.remove(), 1700); }
   function mood(id, name, ms) {
     const m = $(id); m.className = "mascot " + name;
     clearTimeout(m._t); if (ms) m._t = setTimeout(() => (m.className = "mascot"), ms);
   }
   const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
   function bubble(id, text) { const b = $(id); if (b.textContent === text) return; b.textContent = text; b.classList.remove("say"); void b.offsetWidth; b.classList.add("say"); }
-  const JOKES = {
-    empty: ["Khaali cart, khaali pet! What are we buying?", "My biceps are ready. Give me something to lift!", "List do, daam main dekh lunga."],
-    add: ["Aha! In the cart.", "Light weight, baby!", "Aur bolo, aur bolo!", "Mooch approves.", "One more rep!"],
-    remove: ["Gone! Like my gym membership.", "Okay, okay, tata bye-bye.", "Diet mode on?"],
-    search: ["Bhaiya, thoda kam karo!", "Itna mehenga?!", "Checking under the shelf…", "Mooch ko taav de raha hoon…", "Last price batao!", "Handling fee? For what handling?!"],
-  };
+  const QUIPS = ["Haggling politely…", "Judging that price…", "Comparing every gram…", "Reading the small print…", "Ignoring the shiny discount banner…",
+    "Handling fee? For what handling?", "Looking behind the expensive ones…", "Asking for the best price, nicely…"];
   const FOOD = [[/egg|anda/, "🥚"], [/paneer|cheese|tofu/, "🧀"], [/milk|curd|dahi|yog|lassi/, "🥛"], [/bread|pav|bun|toast/, "🍞"], [/banana|kela/, "🍌"],
     [/chicken|meat|mutton/, "🍗"], [/fish|prawn/, "🐟"], [/rice|chawal/, "🍚"], [/oat|dal|lentil|soya|chana|rajma|cereal|muesli/, "🥣"], [/sweet potato|shakar/, "🍠"],
     [/potato|aloo/, "🥔"], [/onion|pyaz/, "🧅"], [/tomato|tamatar/, "🍅"], [/spinach|palak|lettuce|methi|leaf/, "🥬"], [/carrot|gajar/, "🥕"], [/apple/, "🍎"],
     [/mango|aam\b/, "🥭"], [/orange/, "🍊"], [/grape/, "🍇"], [/lemon|nimbu/, "🍋"], [/peanut|almond|badam|cashew|kaju|nut/, "🥜"], [/butter|ghee/, "🧈"], [/honey|shahad/, "🍯"],
     [/coffee/, "☕"], [/tea|chai/, "🍵"], [/water/, "💧"], [/atta|flour|maida/, "🌾"], [/chocolate|protein bar/, "🍫"], [/biscuit|cookie/, "🍪"], [/soap|shampoo|detergent/, "🧼"], [/oil|tel\b/, "🫒"]];
   const emoji = (text) => (FOOD.find(([re]) => re.test(text.toLowerCase())) || [0, "🛒"])[1];
-  function toss(text) {                                   // the food jumps from the text box into his cart
-    if (reduce) return;
-    const a = $("#l-input").getBoundingClientRect(), b = $("#m-list").getBoundingClientRect();
-    const f = el("div", "fly", emoji(text)); document.body.append(f);
-    const x0 = a.left + 40, y0 = a.top, x1 = b.left + b.width / 2 - 17, y1 = b.top + 14;
-    f.animate([{ transform: `translate(${x0}px,${y0}px) scale(.5)` },
-      { transform: `translate(${(x0 + x1) / 2 + 40}px,${Math.min(y0, y1) - 70}px) rotate(200deg) scale(1.4)`, offset: 0.55 },
-      { transform: `translate(${x1}px,${y1}px) rotate(360deg) scale(.6)` }], { duration: 620, easing: "ease-in-out" }).onfinish = () => { f.remove(); mood("#m-list", "gulp", 560); };
-  }
-  function confetti() {
-    if (reduce) return;
-    const box = $(".app").getBoundingClientRect(), bits = ["🥚", "🍌", "🥛", "🧀", "🎉", "💪", "🏆", "⭐"];
-    for (let i = 0; i < 34; i++) {
-      const c = el("div", "bit", bits[i % bits.length]); document.body.append(c);
-      const x = box.left + box.width / 2, y = box.top + 190, dx = (Math.random() - 0.5) * box.width * 0.95, up = 120 + Math.random() * 190;
-      c.animate([{ transform: `translate(${x}px,${y}px) scale(.2)`, opacity: 1 }, { transform: `translate(${x + dx * 0.7}px,${y - up}px) rotate(${dx}deg) scale(1.2)`, opacity: 1, offset: 0.35, easing: "ease-in" },
-        { transform: `translate(${x + dx}px,${box.bottom - 20}px) rotate(${dx * 4}deg)`, opacity: 0 }], { duration: 1700 + Math.random() * 900, easing: "ease-out", fill: "both" }).onfinish = () => c.remove();
-    }
-  }
-
-  // ---------------------------------------------------------------- the race
-  const racerSvg = (color) => `<svg viewBox="0 0 60 50" aria-hidden="true"><path d="M12 14L8 5H2" fill="none" stroke="#1F1140" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 12h46l-6 24H16z" fill="${esc(color)}" stroke="#1F1140" stroke-width="4" stroke-linejoin="round"/><circle cx="29" cy="20" r="5" fill="#fff" stroke="#1F1140" stroke-width="2.500"/><circle cx="43" cy="20" r="5" fill="#fff" stroke="#1F1140" stroke-width="2.500"/><circle cx="31" cy="20" r="2" fill="#1F1140"/><circle cx="45" cy="20" r="2" fill="#1F1140"/><path d="M36 28c-4-4-9-1-11 2 5 2 9 1 11-1 2 2 6 3 11 1-2-3-7-6-11-2z" fill="#1F1140"/><g class="w"><circle cx="22" cy="43" r="5.500" fill="#fff" stroke="#1F1140" stroke-width="3.500"/><path d="M22 38v10" stroke="#1F1140" stroke-width="2"/></g><g class="w"><circle cx="45" cy="43" r="5.500" fill="#fff" stroke="#1F1140" stroke-width="3.500"/><path d="M45 38v10" stroke="#1F1140" stroke-width="2"/></g></svg>`;
+  // ---------------------------------------------------------------- progress per app
   let laps = {};
   function setRace() {
     const box = $("#race"); box.hidden = !listMode(); box.innerHTML = ""; laps = {};
     if (!listMode()) return;
     state.apps.forEach((a) => {
-      const s = state.cfg.stores[a] || {}, lane = el("div", "lane", `<b>${esc(s.label || a)}</b><div class="flag"></div>`);
-      const r = el("div", "racer", racerSvg(s.color || "#fff")); lane.append(r); box.append(lane); laps[a] = { r, n: 0 };
+      const s = state.cfg.stores[a] || {}, d = el("div", "lane", `${esc(s.label || a)}<span>ready</span><div class="tr"><div class="fl"></div></div>`);
+      d.style.setProperty("--c", s.color || ""); box.append(d); laps[a] = { d, n: 0 };
     });
   }
   function race(o) {
     const lap = laps[o.app]; if (!lap) return;
-    if (["blocked", "login_needed", "wrong_location"].includes(o.item_status)) { lap.r.className = "racer out"; return; }
+    const each = o.of / Object.keys(laps).length, note = lap.d.querySelector("span");
+    if (["blocked", "login_needed", "wrong_location"].includes(o.item_status)) { lap.d.className = "lane out"; note.textContent = "sitting this one out"; return; }
     if (o.item_status !== "searching") lap.n++;
-    const p = Math.min(1, lap.n / (o.of / Object.keys(laps).length));
-    lap.r.className = "racer " + (p === 1 ? "home" : "go");
-    lap.r.style.left = `calc(8px + ${p} * (100% - 74px))`;
+    lap.d.className = "lane" + (lap.n < each ? " go" : "");
+    note.textContent = lap.n < each ? `${lap.n} of ${each}` : "done";
+    lap.d.querySelector(".fl").style.width = Math.max(4, (lap.n / each) * 100) + "%";
   }
 
   // ---------------------------------------------------------------- tabs
@@ -87,22 +60,20 @@
   function addLines(text) {
     const lines = text.split(/[\n;]|,(?!\d{3}\b)/).map((l) => l.trim()).filter(Boolean);
     if (!lines.length) return;
-    state.list.push(...lines); store.set("gk.list", state.list); renderList(lines.length); toss(lines[0]);
-    const c = $("#l-count"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
-    bubble("#b-list", pickOne(JOKES.add));
+    state.list.push(...lines); store.set("gk.list", state.list); renderList(lines.length); mood("#m-list", "nod", 420);
   }
   function renderList(fresh = 0) {
     $("#l-count").textContent = state.list.length + (state.list.length === 1 ? " item" : " items");
     const box = $("#l-items"); box.innerHTML = "";
     state.list.forEach((line, i) => {
-      const d = el("div", "item", `<span class="em" aria-hidden="true">${emoji(line)}</span><span>${esc(line)}${/\d|dozen|half|quarter/i.test(line) ? "" : "<small>no size: the same pack is compared in each app</small>"}</span>`);
+      const d = el("div", "item", `<span class="em" aria-hidden="true">${emoji(line)}</span><span>${esc(line)}${/\d|dozen|half|quarter/i.test(line) ? "" : "<small>no size given, so I'll match packs</small>"}</span>`);
       const x = el("button", "x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove " + line);
-      const drop = () => { state.list.splice(i, 1); store.set("gk.list", state.list); renderList(); bubble("#b-list", pickOne(state.list.length ? JOKES.remove : JOKES.empty)); };
-      x.onclick = () => { box.querySelectorAll(".x").forEach((b) => (b.disabled = true)); if (reduce) return drop(); d.classList.add("bye"); setTimeout(drop, 280); };
+      const drop = () => { state.list.splice(i, 1); store.set("gk.list", state.list); renderList(); };
+      x.onclick = () => { box.querySelectorAll(".x").forEach((b) => (b.disabled = true)); if (reduce) return drop(); d.classList.add("bye"); setTimeout(drop, 210); };
       if (i >= state.list.length - fresh) { d.classList.add("new"); d.style.animationDelay = Math.min(i - state.list.length + fresh, 8) * 0.06 + "s"; }
       d.append(x); box.append(d);
     });
-    if (!state.list.length) box.append(el("div", "card muted", "Your list is empty."));
+    if (!state.list.length) box.append(el("div", "empty", "Empty for now. Start with whatever you're out of."));
     $("#l-go").disabled = !state.list.length || !state.apps?.length;
   }
   function renderApps() {
@@ -110,14 +81,16 @@
     state.apps = (state.apps || live.default_apps).filter((a) => live.apps.includes(a));
     const box = $("#l-apps"); box.innerHTML = "";
     live.apps.forEach((a) => {
-      const s = state.cfg.stores[a] || {}, note = live.app_notes?.[a];
-      const row = el("div", "cc", `<span class="dot" style="background:${esc(s.color)}"></span><div>${esc(s.label || a)}${note ? `<small>${esc(note)}</small>` : ""}</div>`);
-      const t = el("button", "toggle"); t.type = "button"; t.setAttribute("role", "switch"); t.setAttribute("aria-label", s.label || a);
-      t.setAttribute("aria-checked", String(state.apps.includes(a)));
-      t.onclick = () => { state.apps = state.apps.includes(a) ? state.apps.filter((x) => x !== a) : [...state.apps, a];
-        store.set("gk.apps", state.apps); renderApps(); renderList(); };
-      row.append(t); box.append(row);
+      const s = state.cfg.stores[a] || {};
+      const t = el("button", "appchip", `<span class="dot" style="background:${esc(s.color)}"></span>${esc(s.label || a)}`);
+      t.type = "button"; t.style.setProperty("--c", s.color || ""); t.setAttribute("role", "switch"); t.setAttribute("aria-checked", String(state.apps.includes(a)));
+      t.onclick = () => { const on = !state.apps.includes(a); state.apps = on ? [...state.apps, a] : state.apps.filter((x) => x !== a);
+        store.set("gk.apps", state.apps); t.setAttribute("aria-checked", String(on)); notes(); renderList(); };
+      box.append(t);
     });
+    const notes = () => { $("#l-notes").innerHTML = live.apps.filter((a) => state.apps.includes(a) && live.app_notes?.[a])
+      .map((a) => `<div>${esc(state.cfg.stores[a]?.label || a)}: ${esc(live.app_notes[a])}</div>`).join(""); };
+    notes();
   }
   $("#l-form").addEventListener("submit", (e) => { e.preventDefault(); addLines($("#l-input").value); $("#l-input").value = ""; $("#l-input").focus(); });
   $("#l-input").addEventListener("paste", (e) => {
@@ -130,7 +103,7 @@
     document.querySelector('[data-go="list"]').hidden = !on;
     document.querySelector('[data-go="basket"]').hidden = on;
     $("#upload").hidden = on;
-    if (on) { think("Make your list, then start the dangal."); renderApps(); renderList(); setRace(); bubble("#b-list", state.list.length ? "Ready when you are. Let's find the sasta one!" : pickOne(JOKES.empty)); }
+    if (on) { think("Give me a list and I'll find the cheapest place to buy it."); renderApps(); renderList(); setRace(); }
   }
 
   // ---------------------------------------------------------------- basket
@@ -142,7 +115,7 @@
       box.append(el("div", "card muted", "Open <b>Your diet plan</b> and tap <b>Make my list</b>.")); return; }
     $("#m-protein").textContent = Math.round(b.protein_g_day || 0) + " g";
     $("#m-items").textContent = b.items.length;
-    $("#m-source").textContent = { model: "your plan (Pehelwan)", sample: "sample list", given: "saved list" }[b.source] || b.source;
+    $("#m-source").textContent = { model: "your plan", sample: "sample list", given: "saved list" }[b.source] || b.source;
     const pct = Math.min(1, (b.protein_g_day || 0) / target);
     requestAnimationFrame(() => ($("#ring").style.strokeDashoffset = String(226 * (1 - pct))));
     b.items.forEach((it, i) => {
@@ -151,7 +124,7 @@
     });
   }
   $("#make-list").addEventListener("click", async () => {
-    const btn = $("#make-list"); btn.disabled = true; btn.textContent = "Pehelwan is reading your plan…";
+    const btn = $("#make-list"); btn.disabled = true; btn.textContent = "Reading your plan…";
     try {
       const r = await fetch("/api/basket", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ plan_text: $("#plan").value }) });
@@ -193,7 +166,7 @@
       if (!state.apps.length) { think("Pick at least one app on the My list tab."); return; }
     } else if (!state.files.length && !$("#sample").checked) { think("Add at least one screenshot, or tick 'Use sample carts'."); return; }
     renderSteps(); setRace(); mood("#m-agent", "run"); let ok = false;
-    const btn = $("#go"); btn.disabled = true; btn.textContent = "Dangal in progress…";
+    const btn = $("#go"); btn.disabled = true; btn.textContent = "Hunting…";
     const t0 = performance.now(); let running = true;
     (function tick() { if (!running) return; $("#timer").textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s"; requestAnimationFrame(tick); })();
     const fd = new FormData();
@@ -211,21 +184,21 @@
         let i; while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (line.trim()) { const ev = JSON.parse(line); await onEvent(ev); if (ev.step === "run") ok = !!ev.output.apps.length; } }
       }
     } catch (e) { think("The run stopped: " + e.message); }
-    document.querySelectorAll(".racer.go").forEach((r) => r.classList.remove("go"));
+    document.querySelectorAll(".lane.go").forEach((r) => r.classList.remove("go"));
     mood("#m-agent", ok ? "champ" : "sad", ok ? 4000 : 0);
-    running = false; btn.disabled = false; btn.textContent = "Start dangal again";
+    running = false; btn.disabled = false; btn.textContent = "Check again";
   });
 
   async function onEvent(ev) {
     if (ev.step === "run") {
       state.summary = ev.output; store.set("gk.summary", ev.output);
       store.set("gk.stale", false); if (!ev.output.apps.length) { renderVerdict(ev.output); return; }
-      setTimeout(() => { go("verdict"); renderVerdict(ev.output, true); }, reduce ? 0 : 900);
+      setTimeout(() => { go("verdict"); renderVerdict(ev.output); mood("#m-win", "champ", 700); }, reduce ? 0 : 900);
       return;
     }
     const d = $("#step-" + ev.step); if (!d) return;
     if (ev.status === "progress") { $("#em-" + ev.step).textContent = `${ev.output.done} of ${ev.output.of} searches done`; race(ev.output);
-      if (ev.output.item_status === "searching") think(`${ev.why[0]}. ${pickOne(JOKES.search)}`); return; }
+      if (ev.output.item_status === "searching") think(`${ev.why[0]}. ${pickOne(QUIPS)}`); return; }
     d.className = "step " + ({ running: "run", done: "done", failed: "failed", skipped: "skipped" }[ev.status] || "");
     const em = $("#em-" + ev.step);
     if (ev.status === "running") { em.textContent = "working…"; think(stepHint(ev.step)); }
@@ -235,7 +208,7 @@
   }
   const stepHint = (s) => ({ parse_list: "Reading your list…", live_prices: "Opening the apps. This takes about 8 seconds an item…", basket: "Reading your diet plan…", read_carts: "Reading prices from your screenshots…",
     match: "Checking 200 g ×2 is the same as 400 g…", offers: "Applying your cards and the fees…",
-    optimise: "Trying every 2-app split…", verdict: "Writing it in simple words…" }[s] || "Working…");
+    optimise: "Trying every 2-app split…", verdict: "Adding it all up…" }[s] || "Working…");
 
   // ---------------------------------------------------------------- verdict
   function countUp(node, to) {
@@ -243,8 +216,7 @@
     const t0 = performance.now();
     (function f(t) { const p = Math.min(1, (t - t0) / 1000); node.textContent = rupee(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(f); else node.textContent = rupee(to); })(t0);
   }
-  function renderVerdict(s, fresh = false) {
-    $("#v-body").classList.toggle("fresh", fresh); if (fresh) setTimeout(confetti, 1100);
+  function renderVerdict(s) {
     if (!s || !s.apps?.length) { $("#v-empty").hidden = false; $("#v-body").hidden = true; return; }
     $("#v-empty").hidden = true; $("#v-body").hidden = false; $("#v-stale").hidden = !store.get("gk.stale");
     const label = (a) => s.apps.find((x) => x.app === a)?.label || state.cfg?.stores?.[a]?.label || a;
@@ -263,7 +235,7 @@
       else $("#v-saved").innerHTML = `You save <span class="num">${rupee(s.saved_vs_worst)}</span> vs ${esc(s.apps.find((a) => a.app === s.worst)?.label || "")}` +
         (s.rupees_per_10g_protein ? ` · <span class="num">${rupee(s.rupees_per_10g_protein)}</span> per 10 g protein` : "");
     }
-    $("#v-stamp").textContent = split ? "JUGAAD!" : s.winner && s.worst !== s.winner ? "SASTA!" : "THEEK HAI";
+    $("#v-win").style.setProperty("--c", split ? "" : w.color || "");
     $("#v-say").textContent = s.verdict || "";
     const max = Math.max(...s.apps.map((a) => a.total));
     const bars = $("#v-bars"); bars.innerHTML = "";
@@ -344,7 +316,7 @@
       state.cfg = await (await fetch("/api/config")).json();
       $("#plan").value = state.cfg.diet_plan;
       $("#hello").textContent = "GainKart · " + (state.cfg.backend !== "glimmer" ? "model off" : "MuseGlimmer");
-      $("#agent-sub").textContent = state.cfg.agent + " · in the akhada";
+      $("#agent-sub").textContent = state.cfg.agent + ", your bargain hunter";
       renderOffers(state.cfg); renderSteps(); setMode();
     } catch { think("Can't reach the laptop. Start it with `make playground`."); }
     renderBasket(state.basket); renderVerdict(state.summary); startTab();

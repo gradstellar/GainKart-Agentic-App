@@ -3,37 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFC21A">
+<meta name="theme-color" content="#F6F3F9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>GainKart</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/static/icon.svg">
 <link rel="apple-touch-icon" href="/static/icon-180.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
 <div class="app">
-  <div class="splash" id="splash" aria-hidden="true"><div class="mascot champ"></div><p class="logo"><span>G</span><span>a</span><span>i</span><span>n</span><b><span>K</span><span>a</span><span>r</span><span>t</span></b></p></div>
   <!-- 1 · My list (ListParsingAgentWorkflow) -->
   <section class="screen" id="s-list" data-tab="list" hidden>
-    <header class="apphead"><h1 class="logo" aria-label="GainKart"><span>G</span><span>a</span><span>i</span><span>n</span><b><span>K</span><span>a</span><span>r</span><span>t</span></b></h1><span class="pill" id="l-count">0 items</span></header>
-    <div class="hero"><div class="mascot" id="m-list"></div><div class="bubble" id="b-list"></div></div>
+    <header class="apphead"><div class="brand"><div class="mascot" id="m-list"></div>GainKart</div><span class="pill" id="l-count">0 items</span></header>
+    <h1 class="ask">What are we buying?</h1>
     <form class="addrow" id="l-form">
       <input id="l-input" type="text" placeholder="paneer 400 g" aria-label="Add an item" autocomplete="off" enterkeyhint="done">
       <button type="submit">Add</button>
     </form>
     <small class="muted" id="l-hint">Add a size, like "paneer 400 g", "30 eggs" or "bread x2". You can paste a whole list.</small>
     <div class="items" id="l-items"></div>
-    <div class="sec">Compare these apps</div>
-    <div class="cards" id="l-apps"></div>
+    <div class="sec">Where should I look?</div>
+    <div class="appchips" id="l-apps"></div>
+    <div class="muted" id="l-notes"></div>
     <button class="cta" id="l-go" type="button">Find the cheapest</button>
   </section>
 
   <!-- 1 · Basket (ScannedList-Intelligent-AgentWorkflow) -->
   <section class="screen" id="s-basket" data-tab="basket">
-    <header class="apphead"><div><small id="hello">GainKart</small><h1>This week's basket</h1></div><div class="mascot" style="width:62px"></div></header>
+    <header class="apphead"><div><small id="hello">GainKart</small><h1>This week's basket</h1></div><div class="mascot" style="width:46px"></div></header>
     <div class="card ringrow">
       <svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="track" cx="42" cy="42" r="36"/><circle class="val" id="ring" cx="42" cy="42" r="36"/></svg>
       <div class="macros">
@@ -48,41 +48,40 @@
       <button class="ghost" id="make-list" type="button">Make my list from this plan</button>
     </details>
     <div class="items" id="items"></div>
-    <button class="cta" id="to-agent" type="button">Ask Jugaadu Pehelwan →</button>
+    <button class="cta" id="to-agent" type="button">Find the cheapest</button>
   </section>
 
-  <!-- 2 · Pehelwan -->
+  <!-- 2 · Price hunt -->
   <section class="screen" id="s-agent" data-tab="agent" hidden>
-    <header class="apphead"><div><small id="agent-sub">Jugaadu Pehelwan · in the akhada</small><h1>Dangal</h1></div><span class="pill" id="timer">0.0s</span></header>
+    <header class="apphead"><div><small id="agent-sub">Your personal bargain hunter</small><h1>The price hunt</h1></div><span class="pill" id="timer">0.0s</span></header>
     <div class="card upload" id="upload">
       <label class="drop" for="files"><b>Add cart screenshots</b><span>One or more per app: Blinkit, Zepto, Instamart</span></label>
       <input id="files" type="file" accept="image/*" multiple hidden>
       <div class="thumbs" id="thumbs"></div>
       <label class="check"><input type="checkbox" id="sample"> Use sample carts (no screenshots)</label>
     </div>
-    <div class="hero"><div class="mascot" id="m-agent"></div><div class="bubble" id="think" role="status">Add your cart screenshots, then start the dangal.</div></div>
+    <div class="hero"><div class="mascot" id="m-agent"></div><div class="bubble" id="think" role="status">Add your cart screenshots and I'll do the maths.</div></div>
     <div class="card race" id="race" hidden></div>
     <div class="steps" id="steps"></div>
-    <button class="cta" id="go" type="button">Start dangal</button>
+    <button class="cta" id="go" type="button">Start the hunt</button>
   </section>
 
   <!-- 3 · Verdict -->
   <section class="screen" id="s-verdict" data-tab="verdict" hidden>
-    <header class="apphead"><div><small>Jugaadu Pehelwan's verdict</small><h1 id="v-title">No verdict yet</h1></div></header>
-    <div id="v-empty" class="hero"><div class="mascot"></div><div class="bubble">No dangal yet! Run one and I'll announce the champion here.</div></div>
+    <header class="apphead"><div><small>The numbers are in</small><h1 id="v-title">Nothing to report yet</h1></div></header>
+    <div id="v-empty" class="hero"><div class="mascot"></div><div class="bubble">Send me on a price hunt first. The winner lands here.</div></div>
     <div id="v-stale" class="card muted" hidden>You changed your cards or passes after this result. Run it again to update it.</div>
     <div id="v-body" hidden>
       <div class="win" id="v-win">
         <div class="win-app" id="v-app"></div>
         <div class="big num" id="v-total">₹0</div>
         <div class="saved" id="v-saved"></div>
-        <div class="mascot champ"></div>
-        <div class="stamp" id="v-stamp">SASTA!</div>
+        <div class="mascot" id="m-win"></div>
       </div>
       <p class="say" id="v-say"></p>
       <div class="card bars" id="v-bars"></div>
       <div class="sec">Why</div>
-      <div class="why" id="v-why"></div>
+      <div class="why card" id="v-why"></div>
       <div class="sec">Bill breakdown</div>
       <div class="bill" id="v-bill"></div>
       <div class="card split" id="v-split" hidden></div>
@@ -106,9 +105,9 @@
   <nav class="tabbar" aria-label="Screens">
     <button data-go="list" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>My list</button>
     <button data-go="basket" class="on" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6"/></svg>Basket</button>
-    <button data-go="agent" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c-1-6 0-12 3-16l5 1-1 5-3 1c3 2 6 1 7-1 4 1 6 5 5 10z"/></svg>Pehelwan</button>
-    <button data-go="verdict" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 15v4M8 20h8"/></svg>Verdict</button>
-    <button data-go="offers" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg>Offers</button>
+    <button data-go="agent" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.500 11.500l2 2 3.500-4"/></svg>Price hunt</button>
+    <button data-go="verdict" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 15v4M8 20h8"/></svg>Result</button>
+    <button data-go="offers" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg>Cards</button>
   </nav>
 </div>
 <script src="/static/mascot.js"></script>
