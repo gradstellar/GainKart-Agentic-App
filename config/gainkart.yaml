@@ -1,0 +1,42 @@
+# Runtime settings. Personal values (cards, fees, plan) live in skills/<profile>/.
+profile: me
+agent_name: Jugaadu Pehelwan
+
+# The steps the orchestrator runs, in order. Turn one off with enabled: false.
+steps:
+  - {name: basket,      enabled: true}   # diet plan -> weekly list (model)
+  - {name: read_carts,  enabled: true}   # cart screenshots -> prices and fees (model, vision)
+  - {name: match,       enabled: true}   # cart lines -> basket items (names first, model for the rest)
+  - {name: offers,      enabled: true}   # fees + card offers -> final bill per app (code)
+  - {name: optimise,    enabled: true}   # single app vs 2-app split (code)
+  - {name: verdict,     enabled: true}   # plain-words reason (model, template fallback)
+
+prompts:            # files in prompts/, a change is a new _v<N> file pinned here
+  basket: basket_v1
+  cart_read: cart_read_v1
+  match: match_v1
+  verdict: verdict_v1
+
+matching:
+  name_score_min: 85     # fallback when the model is off: rapidfuzz score to accept a name match
+
+images:
+  max_width_px: 1200     # screenshots are shrunk to this width before the model reads them
+  tile_height_px: 2400   # a long scrolling screenshot is cut into tiles of this height (150 px overlap)
+  jpeg_quality: 85
+  read_concurrency: 3
+
+live:
+  apps: [blinkit, zepto, instamart]
+  headless: false          # a normal Chrome window, parked off-screen; the sites block hidden browsers more
+  pause_s: 1.5             # wait between searches: one person's pace, never parallel
+  page_wait_ms: 6000       # time for a search page to load its results
+  candidates: 3            # products shown per item and app
+  # A product matches an item only if every word of the item's name (or of one alias) is in the product name.
+  # Products with these words are skipped unless the item itself says them (flavoured yogurt, choco peanut butter).
+  avoid_words: [flavoured, flavored, chocolate, choco, strawberry, mango, dressing, sauce, chips, cookies, shake,
+                spread, bar, masala, pickle, cake]
+
+playground:
+  host: 0.0.0.0          # 0.0.0.0 so your phone on the same Wi-Fi can open it
+  port: 8795

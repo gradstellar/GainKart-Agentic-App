@@ -1,0 +1,15 @@
+# SAMPLE weekly basket, used when the model is off. The basket agent writes the same shape.
+protein_g_day: 142
+items:
+  - {key: eggs,           name: Eggs,               qty: 30 pcs,      protein_g_week: 189, aliases: [egg, anda]}
+  - {key: chicken_breast, name: Chicken breast,     qty: 1 kg,        protein_g_week: 310, aliases: [breast fillet]}
+  - {key: paneer,         name: Paneer,             qty: 400 g,       protein_g_week: 72, aliases: [cottage cheese]}
+  - {key: greek_yogurt,   name: Greek yogurt,       qty: 4 x 100 g,   protein_g_week: 40, aliases: [greek yoghurt, hung curd]}
+  - {key: soya_chunks,    name: Soya chunks,        qty: 500 g,       protein_g_week: 52, aliases: [soya bari, nutrela]}
+  - {key: oats,           name: Rolled oats,        qty: 1 kg,        protein_g_week: 55, aliases: [oats]}
+  - {key: bananas,        name: Bananas,            qty: 12 pcs,      protein_g_week: 15, aliases: [banana, kela]}
+  - {key: spinach,        name: Spinach,            qty: 2 bunches,   protein_g_week: 6, aliases: [palak]}
+  - {key: peanut_butter,  name: Peanut butter,      qty: 1 kg,        protein_g_week: 25, aliases: [peanut butter]}
+  - {key: curd,           name: Curd,               qty: 1 kg,        protein_g_week: 32, aliases: [dahi, yogurt]}
+  - {key: almonds,        name: Almonds,            qty: 250 g,       protein_g_week: 45, aliases: [badam]}
+  - {key: sweet_potato,   name: Sweet potato,       qty: 1 kg,        protein_g_week: 15, aliases: [shakarkandi]}

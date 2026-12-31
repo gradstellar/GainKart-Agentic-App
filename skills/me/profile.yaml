@@ -1,0 +1,8 @@
+name: R
+pincode: "411057"              # SAMPLE: replace with yours
+protein_g_day_target: 140      # SAMPLE
+calories_day_target: 2350      # SAMPLE
+apps: [blinkit, zepto, instamart]
+split_min_saving: 75           # suggest a 2-app split only if it saves at least this much (₹)
+# Where prices are checked. SAMPLE: Hinjewadi, Pune (411057). Replace with your delivery spot.
+location: {label: "Hinjewadi, Pune 411057", lat: 18.5913, lon: 73.7389}

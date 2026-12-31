@@ -1,0 +1,75 @@
+{
+ "app": "zepto",
+ "lines": [
+  {
+   "name": "Farm Fresh Eggs 30 pcs",
+   "count": 1,
+   "price": 210
+  },
+  {
+   "name": "Chicken Breast Boneless 1 kg",
+   "count": 1,
+   "price": 379
+  },
+  {
+   "name": "Amul Fresh Paneer 200 g",
+   "count": 2,
+   "price": 180
+  },
+  {
+   "name": "Epigamia Greek Yogurt 100 g",
+   "count": 4,
+   "price": 196
+  },
+  {
+   "name": "Nutrela Soya Chunks 500 g",
+   "count": 1,
+   "price": 74
+  },
+  {
+   "name": "Quaker Rolled Oats 1 kg",
+   "count": 1,
+   "price": 189
+  },
+  {
+   "name": "Banana Robusta 12 pcs",
+   "count": 1,
+   "price": 70
+  },
+  {
+   "name": "Spinach (Palak) bunch",
+   "count": 2,
+   "price": 58
+  },
+  {
+   "name": "Pintola Peanut Butter Crunchy 1 kg",
+   "count": 1,
+   "price": 425
+  },
+  {
+   "name": "Amul Masti Dahi 1 kg",
+   "count": 1,
+   "price": 75
+  },
+  {
+   "name": "Happilo Almonds 250 g",
+   "count": 1,
+   "price": 239
+  },
+  {
+   "name": "Sweet Potato 1 kg",
+   "count": 1,
+   "price": 67
+  }
+ ],
+ "item_total": 2162,
+ "fees": {
+  "handling": 15,
+  "delivery": 0,
+  "small_cart": null,
+  "other": null
+ },
+ "files": [
+  "sample-zepto.png"
+ ]
+}

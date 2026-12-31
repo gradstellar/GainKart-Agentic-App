@@ -1,0 +1,386 @@
+<title>GainKart</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a showroom of four live phone screens up top, then the build plan as a calm reading column. */
+:root{
+  --bg:#F2F3F7; --fg:#141821; --muted:#5B6272; --line:#DADDE6; --panel:#FFFFFF;
+  --accent:#E8890C; --save:#0E9F8E;
+  /* the app itself keeps one dark look */
+  --app:#10131A; --app2:#181C26; --app3:#222737; --appfg:#EEF1F7; --appmut:#8C93A6;
+  --mango:#FFB547; --mint:#3DD6C4;
+  --blinkit:#F8CB46; --zepto:#9B5CFF; --instamart:#FC8019;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Manrope",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B0D12; --fg:#E9ECF3; --muted:#9097A8; --line:#232836; --panel:#131722;
+  --accent:#FFB547; --save:#3DD6C4; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B0D12; --fg:#E9ECF3; --muted:#9097A8; --line:#232836; --panel:#131722;
+  --accent:#FFB547; --save:#3DD6C4; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;padding-block:40px 72px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.1;margin:0}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* hero */
+.hero{display:grid;gap:14px;max-width:760px}
+.hero h1{font-size:clamp(40px,7vw,76px);font-weight:800;letter-spacing:-.03em}
+.hero h1 span{color:var(--accent)}
+.hero p{margin:0;color:var(--muted);font-size:17px;max-width:62ch}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+button{font:600 14px var(--body);border-radius:999px;padding:10px 18px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+button.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* showroom */
+.showroom{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;margin-top:44px}
+.shot{display:grid;gap:12px;justify-items:center}
+.cap{font-size:13px;color:var(--muted);text-align:center;max-width:290px}
+.cap b{color:var(--fg);display:block;font-family:var(--display);font-size:16px}
+
+.phone{width:296px;height:612px;max-width:100%;border-radius:46px;padding:10px;background:linear-gradient(160deg,#3a3f4d,#15171d 40%,#2b2f3a);
+  box-shadow:0 30px 60px -20px rgba(10,14,25,.45),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.phone:hover{transform:translateY(-6px) rotate(-1deg)}
+.screen{position:relative;height:100%;border-radius:37px;overflow:hidden;background:var(--app);color:var(--appfg);font-size:12.5px;line-height:1.45;display:flex;flex-direction:column}
+.island{position:absolute;top:9px;left:50%;translate:-50% 0;width:92px;height:26px;border-radius:20px;background:#000;z-index:3}
+.status{display:flex;justify-content:space-between;padding:13px 24px 0;font:600 12px var(--body);color:var(--appfg)}
+.sc{flex:1;overflow:hidden;padding:18px 16px 0;display:flex;flex-direction:column;gap:12px}
+.apphead{display:flex;justify-content:space-between;align-items:center}
+.apphead h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.apphead small{color:var(--appmut);font-size:11px;display:block}
+.avatar{width:32px;height:32px;border-radius:50%;background:conic-gradient(var(--mango),var(--mint),var(--mango));display:grid;place-items:center;font:700 12px var(--display);color:var(--app)}
+.tabbar{display:flex;justify-content:space-around;padding:10px 0 18px;border-top:1px solid var(--app3);background:var(--app);font-size:10px;color:var(--appmut)}
+.tabbar span.on{color:var(--mango)}
+.tabbar i{display:block;width:18px;height:18px;margin:0 auto 3px;border-radius:6px;border:2px solid currentColor}
+.card{background:var(--app2);border-radius:18px;padding:12px}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;font:700 10px var(--body);letter-spacing:.04em}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.sample{position:absolute;top:44px;right:14px;font:700 9px var(--body);letter-spacing:.1em;color:var(--appmut);border:1px solid var(--app3);border-radius:6px;padding:2px 5px;z-index:2}
+
+/* screen 1: macro ring + basket */
+.ringrow{display:flex;gap:12px;align-items:center}
+.ring{width:84px;height:84px;flex:none}
+.ring circle{fill:none;stroke-width:9}
+.ring .track{stroke:var(--app3)}
+.ring .val{stroke:var(--mango);stroke-linecap:round;stroke-dasharray:226;stroke-dashoffset:34;transform:rotate(-90deg);transform-origin:50% 50%;animation:ring 1.6s cubic-bezier(.2,.8,.2,1)}
+@keyframes ring{from{stroke-dashoffset:226}}
+.macros{display:grid;gap:4px;font-size:11px;color:var(--appmut)}
+.macros b{color:var(--appfg);font-family:var(--mono)}
+.items{display:grid;gap:7px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--app2);border-radius:12px;animation:slide .6s both}
+.item span:last-child{font-family:var(--mono);color:var(--mint);font-size:11px}
+.item small{color:var(--appmut);display:block;font-size:10px}
+@keyframes slide{from{opacity:.25;transform:translateX(14px)}}
+.cta{margin-top:auto;margin-bottom:12px;background:var(--mango);color:#1a1205;border-radius:16px;padding:12px;text-align:center;font:700 13px var(--display);box-shadow:0 8px 24px -8px var(--mango)}
+
+/* screen 2: agent run */
+.steps{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:9px 10px;border-radius:14px;background:var(--app2);transition:background .3s}
+.step .st{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--app);font:800 11px var(--body)}
+.step .st::before{content:"✓"}
+.step b{display:block;font-size:12px}
+.step em{font-style:normal;color:var(--appmut);font-size:10.5px}
+.step.wait{opacity:.4}
+.step.wait .st{background:var(--app3)}
+.step.wait .st::before{content:""}
+.step.run{background:var(--app3)}
+.step.run .st{background:transparent;border:2.5px solid var(--mango);border-top-color:transparent;animation:spin .8s linear infinite}
+.step.run .st::before{content:""}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stores{display:flex;gap:5px;margin-top:5px}
+.stores span{font:700 9.5px var(--mono);padding:2px 6px;border-radius:6px;background:var(--app);color:var(--appfg)}
+.thinking{font-family:var(--mono);font-size:10.5px;color:var(--appmut);padding:9px 10px;border:1px dashed var(--app3);border-radius:12px;min-height:48px}
+.thinking b{color:var(--mango)}
+
+/* screen 3: result */
+.win{background:linear-gradient(150deg,#2a1f45,#191427 60%);border:1px solid #3b2d63;border-radius:20px;padding:14px;position:relative;overflow:hidden}
+.win::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.08) 50%,transparent 60%);animation:sheen 4s ease-in-out infinite}
+@keyframes sheen{from{transform:translateX(-40%)}to{transform:translateX(40%)}}
+.win .big{font:800 34px var(--display);letter-spacing:-.02em}
+.win .saved{color:var(--mint);font-weight:700}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:72px 1fr 54px;gap:8px;align-items:center;font-size:11px}
+.bar .tr{height:10px;border-radius:6px;background:var(--app3);overflow:hidden}
+.bar .fl{height:100%;border-radius:6px;width:var(--w);animation:grow 1.3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{width:0}}
+.bar .v{font-family:var(--mono);text-align:right}
+.why{font-size:11px;color:var(--appmut);display:grid;gap:5px}
+.why div{display:grid;grid-template-columns:14px 1fr;gap:6px}
+.why div::before{content:"→";color:var(--mango)}
+.why b{color:var(--appfg);font-weight:600}
+
+/* screen 4: bill + cards */
+.bill{font-family:var(--mono);font-size:11px;display:grid;gap:4px;background:#F7F3EA;color:#2B2618;border-radius:14px 14px 4px 4px;padding:12px;
+  -webkit-mask:radial-gradient(circle 5px at 50% 100%,transparent 98%,#000) 0 0/12px 100% repeat-x}
+.bill div{display:flex;justify-content:space-between}
+.bill .minus{color:#0b7d6f}
+.bill .tot{border-top:1px dashed #b9b09a;padding-top:6px;margin-top:4px;font-weight:700;font-size:13px}
+.cards{display:grid;gap:8px}
+.cc{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:var(--app2)}
+.cc .chip{width:34px;height:22px;border-radius:5px;flex:none}
+.cc small{display:block;color:var(--appmut);font-size:10px}
+.toggle{margin-left:auto;width:30px;height:18px;border-radius:9px;background:var(--mint);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+.toggle.off{background:var(--app3)}
+.toggle.off::after{right:auto;left:2px}
+
+/* plan */
+section.plan{margin-top:88px;display:grid;gap:56px}
+.block{display:grid;gap:18px}
+.block>h2{font-size:clamp(26px,3.6vw,38px);font-weight:700;letter-spacing:-.02em}
+.block>p{margin:0;color:var(--muted);max-width:68ch}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.node{flex:1 1 170px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:6px;align-content:start;position:relative}
+.node .k{font:700 11px var(--mono);color:var(--accent)}
+.node h3{font-size:17px}
+.node p{margin:0;font-size:13.5px;color:var(--muted)}
+.node .tag{justify-self:start;font:600 11px var(--body);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.node .tag.llm{border-color:var(--accent);color:var(--accent)}
+.node .tag.code{border-color:var(--save);color:var(--save)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td b{font-weight:700}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.phase{border-top:3px solid var(--fg);padding-top:12px;display:grid;gap:6px;align-content:start}
+.phase .k{font:700 12px var(--mono);color:var(--muted)}
+.phase h3{font-size:19px}
+.phase ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px;display:grid;gap:4px}
+.risks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.risk{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px;align-content:start}
+.risk h3{font-size:16px}
+.risk p{margin:0;font-size:14px;color:var(--muted)}
+.hooks{display:grid;gap:10px;counter-reset:h}
+.hook{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.hook q{font:600 20px/1.3 var(--display);quotes:"“" "”"}
+.hook span{font-size:13px;color:var(--muted);grid-column:2}
+.hook .k{font:700 12px var(--mono);color:var(--accent);grid-row:1/3}
+footer{margin-top:64px;color:var(--muted);font-size:13px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">GainKart · design v1</div>
+    <h1>Your diet plan in.<br><span>Cheapest cart</span> out.</h1>
+    <p>GainKart turns this week's diet plan into a shopping list. It checks Blinkit, Zepto and Instamart, applies the card offers and passes you have, and adds handling fees. Then its agent, Jugaadu Pehelwan, tells you which app gives the lowest final bill and explains why in plain words.</p>
+    <div class="controls">
+      <button class="primary" id="replay" type="button">▶ Replay agent run</button>
+    </div>
+  </header>
+
+  <div class="showroom">
+    <div class="shot">
+      <div class="phone"><div class="screen">
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="sample">SAMPLE</div>
+        <div class="sc">
+          <div class="apphead"><div><small>GainKart · Week 48</small><h3>This week's basket</h3></div><div class="avatar">R</div></div>
+          <div class="card ringrow">
+            <svg class="ring" viewBox="0 0 84 84"><circle class="track" cx="42" cy="42" r="36"/><circle class="val" cx="42" cy="42" r="36"/></svg>
+            <div class="macros">
+              <div>Protein / day <b>142 g</b> of 140</div>
+              <div>Calories <b>2,350</b> kcal</div>
+              <div>Cost per 10 g protein <b class="num" style="color:var(--mint)">₹4.6</b></div>
+            </div>
+          </div>
+          <div class="items" id="items"></div>
+          <div class="cta">Ask Jugaadu Pehelwan →</div>
+        </div>
+        <div class="tabbar"><span class="on"><i></i>Basket</span><span><i></i>Pehelwan</span><span><i></i>Offers</span><span><i></i>History</span></div>
+      </div></div>
+      <div class="cap"><b>1 · Basket from your plan</b>Reads the diet plan, works out weekly quantities, and keeps protein on target.</div>
+    </div>
+
+    <div class="shot">
+      <div class="phone"><div class="screen">
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="sc">
+          <div class="apphead"><div><small>Jugaadu Pehelwan · in the akhada</small><h3>Dangal in progress</h3></div><span class="pill" style="background:var(--app3);color:var(--mango)" id="timer">0.0s</span></div>
+          <div class="steps" id="steps">
+            <div class="step"><div class="st"></div><div><b>Read diet plan</b><em>12 items · 140 g protein target</em></div></div>
+            <div class="step"><div class="st"></div><div><b>Check prices in 3 apps</b><em>Pincode 411057 · your own logins</em>
+              <div class="stores"><span style="color:var(--blinkit)">Blinkit 12/12</span><span style="color:var(--zepto)">Zepto 12/12</span><span style="color:var(--instamart)">Instamart 11/12</span></div></div></div>
+            <div class="step"><div class="st"></div><div><b>Match same products</b><em>“Amul Paneer 200g ×2” = “Amul Paneer 400g”</em></div></div>
+            <div class="step"><div class="st"></div><div><b>Apply cards and fees</b><em>4 cards · 2 passes · handling + small-cart fees</em></div></div>
+            <div class="step"><div class="st"></div><div><b>Compare single vs split cart</b><em>36 combinations checked</em></div></div>
+          </div>
+          <div class="thinking" id="think"><b>Pehelwan ›</b> Zepto wins after the HDFC 10% offer. Splitting saves only ₹38, under your ₹75 rule.</div>
+        </div>
+        <div class="tabbar"><span><i></i>Basket</span><span class="on"><i></i>Pehelwan</span><span><i></i>Offers</span><span><i></i>History</span></div>
+      </div></div>
+      <div class="cap"><b>2 · Jugaadu Pehelwan at work</b>Each stage shows what it did and why. Great for screen recording.</div>
+    </div>
+
+    <div class="shot">
+      <div class="phone"><div class="screen">
+        <div class="island"></div>
+        <div class="status"><span>9:42</span><span>5G ▮▮▮</span></div>
+        <div class="sample">SAMPLE</div>
+        <div class="sc">
+          <div class="apphead"><div><small>Jugaadu Pehelwan's verdict</small><h3>Order on Zepto</h3></div></div>
+          <div class="win">
+            <div style="font-size:11px;color:#c9b8ff"><span class="dot" style="background:var(--zepto)"></span>Zepto · HDFC Millennia</div>
+            <div class="big num" id="total">₹2,027</div>
+            <div class="saved">You save <span class="num" id="saved">₹198</span> vs. the costliest app</div>
+          </div>
+          <div class="card bars">
+            <div class="bar"><span><span class="dot" style="background:var(--zepto)"></span>Zepto</span><div class="tr"><div class="fl" style="--w:91.1%;background:var(--zepto)"></div></div><span class="v">₹2,027</span></div>
+            <div class="bar"><span><span class="dot" style="background:var(--instamart)"></span>Instamart</span><div class="tr"><div class="fl" style="--w:97%;background:var(--instamart);animation-delay:.15s"></div></div><span class="v">₹2,158</span></div>
+            <div class="bar"><span><span class="dot" style="background:var(--blinkit)"></span>Blinkit</span><div class="tr"><div class="fl" style="--w:100%;background:var(--blinkit);animation-delay:.3s"></div></div><span class="v">₹2,225</span></div>
+          </div>
+          <div class="why">
+            <div><span><b>Blinkit</b> has the lowest shelf price for paneer and eggs, but no offer on your cards this week.</span></div>
+            <div><span><b>HDFC 10%</b> (up to ₹150 on ₹999+) is what makes Zepto win.</span></div>
+            <div><span>Split cart: ₹1,989. You save ₹38 more but wait for two riders. Skipped.</span></div>
+          </div>
+          <div class="cta">Open cart in Zepto</div>
+        </div>
+        <div class="tabbar"><span><i></i>Basket</span><span class="on"><i></i>Pehelwan</span><span><i></i>Offers</span><span><i></i>History</span></div>
+      </div></div>
+      <div class="cap"><b>3 · One clear answer</b>Final bill per app, drawn to scale, with the reason behind the winner.</div>
+    </div>
+
+    <div class="shot">
+      <div class="phone"><div class="screen">
+        <div class="island"></div>
+        <div class="status"><span>9:42</span><span>5G ▮▮▮</span></div>
+        <div class="sample">SAMPLE</div>
+        <div class="sc">
+          <div class="apphead"><div><small>Zepto · final bill</small><h3>Bill breakdown</h3></div></div>
+          <div class="bill">
+            <div><span>Item total (12)</span><span>₹2,162.00</span></div>
+            <div><span>Handling fee</span><span>₹15.00</span></div>
+            <div><span>Delivery</span><span>FREE</span></div>
+            <div class="minus"><span>HDFC 10% (cap ₹150)</span><span>−₹150.00</span></div>
+            <div class="tot"><span>To pay</span><span>₹2,027.00</span></div>
+          </div>
+          <div style="font:700 11px var(--body);letter-spacing:.1em;color:var(--appmut);margin-top:4px">YOUR CARDS & PASSES</div>
+          <div class="cards">
+            <div class="cc"><div class="chip" style="background:linear-gradient(135deg,#1c3f94,#0b1d4d)"></div><div>HDFC Millennia<small>10% on Zepto · Fri–Sun</small></div><div class="toggle"></div></div>
+            <div class="cc"><div class="chip" style="background:linear-gradient(135deg,#9b1b48,#4b0d24)"></div><div>Axis Ace<small>15% up to ₹100 on Instamart</small></div><div class="toggle"></div></div>
+            <div class="cc"><div class="chip" style="background:linear-gradient(135deg,#1d8fd1,#0b4a74)"></div><div>SBI Cashback<small>5% flat online</small></div><div class="toggle"></div></div>
+            <div class="cc"><div class="chip" style="background:linear-gradient(135deg,#7b3dff,#3a1580)"></div><div>Zepto Pass<small>No delivery fee</small></div><div class="toggle off"></div></div>
+          </div>
+        </div>
+        <div class="tabbar"><span><i></i>Basket</span><span><i></i>Pehelwan</span><span class="on"><i></i>Offers</span><span><i></i>History</span></div>
+      </div></div>
+      <div class="cap"><b>4 · Your offers, set once</b>Add cards and passes once. The agent checks this week's offer terms against them.</div>
+    </div>
+  </div>
+
+  <section class="plan">
+    <div class="block">
+      <div class="eyebrow">How the agent works</div>
+      <h2>Jugaadu Pehelwan's six moves. Code does the maths, the model reads and explains.</h2>
+      <p>The model never decides the total. Prices and offers go into a plain calculator, so the number is always right. MuseGlimmer does what code can't: reading your plan, reading screenshots, matching product names, and writing the reason.</p>
+      <div class="flow">
+        <div class="node"><span class="k">01</span><h3>Plan → basket</h3><p>Turns your diet plan (PDF, notes or a photo) into items and weekly quantities.</p><span class="tag llm">MuseGlimmer</span></div>
+        <div class="node"><span class="k">02</span><h3>Fetch prices</h3><p>A browser bot on your laptop searches each app using your own login and pincode. On the phone, you can share a cart screenshot instead.</p><span class="tag code">Playwright</span><span class="tag llm">vision for screenshots</span></div>
+        <div class="node"><span class="k">03</span><h3>Match products</h3><p>Makes sure “Amul Paneer 200g ×2” and “Amul Paneer 400g” count as the same thing. Compares price per 100 g.</p><span class="tag llm">MuseGlimmer</span></div>
+        <div class="node"><span class="k">04</span><h3>Apply offers</h3><p>Reads offer terms (minimum order, cap, days) and checks them against the cards you set. Adds handling, delivery and small-cart fees.</p><span class="tag code">rules in YAML</span></div>
+        <div class="node"><span class="k">05</span><h3>Optimise</h3><p>Works out the final bill for each app and for 2-app splits. Picks the lowest, and only suggests a split if it saves more than your limit.</p><span class="tag code">Python</span></div>
+        <div class="node"><span class="k">06</span><h3>Explain + nudge</h3><p>Writes the reason in plain words and sends it to your phone every Sunday.</p><span class="tag llm">MuseGlimmer</span><span class="tag code">Telegram bot</span></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="eyebrow">Free stack</div>
+      <h2>₹0 to run.</h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Piece</th><th>Choice</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><b>Model</b></td><td>MuseGlimmer on your-fallback-host (vLLM, OpenAI-style API, text + vision)</td><td>Already set up for you. Backup: Gemini free tier or Ollama on the laptop.</td></tr>
+          <tr><td><b>Agent loop</b></td><td>Python + a small step runner, with a config file for each step</td><td>Every step shows on screen with its reason, same as my other agent playground.</td></tr>
+          <tr><td><b>Price fetch</b></td><td>Playwright with your saved logins, plus screenshot upload</td><td>None of the three apps has a public price API. Browsing as you is the only free route.</td></tr>
+          <tr><td><b>App on phone</b></td><td>Installable web app (PWA) served from the laptop</td><td>No app store and no fees. Add to home screen and it looks like the mockups above.</td></tr>
+          <tr><td><b>Phone ↔ laptop</b></td><td>Tailscale (free personal plan)</td><td>Opens the app on your phone from anywhere, without making it public.</td></tr>
+          <tr><td><b>Weekly nudge</b></td><td>Telegram bot + cron on Sunday 9 am</td><td>Free push messages with the answer and a link.</td></tr>
+          <tr><td><b>Storage</b></td><td>SQLite</td><td>Price history so you can show “Zepto was cheapest 7 of 10 weeks”.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="block">
+      <div class="eyebrow">Build plan</div>
+      <h2>Four phases. Each one gives you a video.</h2>
+      <div class="phases">
+        <div class="phase"><span class="k">PHASE 1 · 2 days</span><h3>Screenshot mode</h3><ul><li>Diet plan → basket</li><li>Upload 3 cart screenshots, the model reads them</li><li>Calculator + offers → winner</li></ul></div>
+        <div class="phase"><span class="k">PHASE 2 · 3 days</span><h3>Live price agent</h3><ul><li>Playwright bots for each app</li><li>Product matching and price per 100 g</li><li>Split-cart check</li></ul></div>
+        <div class="phase"><span class="k">PHASE 3 · 2 days</span><h3>Phone app</h3><ul><li>PWA screens as designed here</li><li>Animated agent steps</li><li>Tailscale access</li></ul></div>
+        <div class="phase"><span class="k">PHASE 4 · 1 day</span><h3>Autopilot</h3><ul><li>Sunday cron + Telegram</li><li>Price history charts</li><li>“Total saved this year” counter</li></ul></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="eyebrow">Things to know before building</div>
+      <h2>What can go wrong.</h2>
+      <div class="risks">
+        <div class="risk"><h3>your-fallback-host is on a private network</h3><p>Your phone can't reach it directly. Requests go through the laptop while it's on VPN. Also check that you are allowed to use the model host. If not, switch to the free backup model with a one-line config change.</p></div>
+        <div class="risk"><h3>The apps don't like bots</h3><p>Their terms don't allow automated scraping. Keep it personal: your account, once a week, slow pace. For public content, record screenshot mode, which is just you reading your own cart.</p></div>
+        <div class="risk"><h3>Prices change by pincode and hour</h3><p>The agent checks prices at the time it runs. Each result shows when it was checked, and the plan says “re-check before paying”.</p></div>
+        <div class="risk"><h3>Offer terms are tricky</h3><p>Caps, minimum order, card type and days of the week. Offers live in a YAML file you can edit, and every discount shows which rule applied.</p></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="eyebrow">Content angle</div>
+      <h2>Video ideas.</h2>
+      <div class="hooks">
+        <div class="hook"><span class="k">1</span><q>Meet Jugaadu Pehelwan, my AI agent that does my grocery maths every Sunday.</q><span>Screen-record the agent steps ticking, then show the winning bill.</span></div>
+        <div class="hook"><span class="k">2</span><q>Blinkit vs Zepto vs Instamart: same 12 items, ₹198 difference.</q><span>Show the to-scale bar chart, then explain what made the winner win.</span></div>
+        <div class="hook"><span class="k">3</span><q>Cheapest protein in India, per 10 g, ranked by my agent.</q><span>Eggs vs soya vs paneer vs chicken. Uses the price-per-protein numbers.</span></div>
+        <div class="hook"><span class="k">4</span><q>10 weeks of letting AI pick my grocery app. Here's what I saved.</q><span>Price history chart from SQLite.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Mockup data is sample data. The basket uses typical high-protein items because I don't have your earlier diet plan saved; it'll be replaced with your real plan in phase 1.</footer>
+</div>
+
+<script>
+(function(){
+  const items=[["Eggs","30 pcs · 18 g / 3 eggs","₹210"],["Chicken breast","1 kg","₹379"],["Paneer","400 g","₹178"],["Greek yogurt","4 × 100 g","₹196"],["Soya chunks","500 g","₹74"]];
+  const box=document.getElementById("items");
+  items.forEach((it,i)=>{const d=document.createElement("div");d.className="item";d.style.animationDelay=(i*0.08)+"s";
+    d.innerHTML=`<span>${it[0]}<small>${it[1]}</small></span><span>${it[2]}</span>`;box.appendChild(d)});
+  const more=document.createElement("div");more.style.cssText="font-size:11px;color:var(--appmut);text-align:center";more.textContent="+ 7 more items";box.appendChild(more);
+
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const steps=[...document.querySelectorAll("#steps .step")];
+  const think=document.getElementById("think"), timer=document.getElementById("timer");
+  const thoughts=["Reading plan: 5 meals, 140 g protein/day…","Blinkit ✓ Zepto ✓ Instamart: whey out of stock…","Paneer 200g ×2 = 400g. Comparing per 100 g…","HDFC 10% applies on Zepto (₹2,162 ≥ ₹999), capped at ₹150…","Zepto wins after the HDFC 10% offer. Splitting saves only ₹38, under your ₹75 rule."];
+  let run=0;
+  function countUp(el,to){const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/900);el.textContent="₹"+Math.round(to*(1-Math.pow(1-p,3))).toLocaleString("en-IN");if(p<1)requestAnimationFrame(f)})(t0)}
+  function restartCSS(){document.querySelectorAll(".fl,.ring .val,.item").forEach(e=>{e.style.animation="none";void e.offsetWidth;e.style.animation=""})}
+  function play(){
+    if(reduce)return;
+    const id=++run; const t0=performance.now();
+    steps.forEach(s=>s.className="step wait");
+    restartCSS(); countUp(document.getElementById("total"),2027); countUp(document.getElementById("saved"),198);
+    let i=0;
+    const tick=()=>{ if(id!==run)return; timer.textContent=((performance.now()-t0)/1000).toFixed(1)+"s"; if(i<=steps.length)requestAnimationFrame(tick)};
+    requestAnimationFrame(tick);
+    (function next(){
+      if(id!==run)return;
+      if(i>0)steps[i-1].className="step";
+      if(i<steps.length){steps[i].className="step run";think.innerHTML="<b>Pehelwan ›</b> "+thoughts[i];i++;setTimeout(next,1100)}
+      else{i++;setTimeout(()=>{if(id===run)play()},5000)}
+    })();
+  }
+  document.getElementById("replay").addEventListener("click",play);
+  play();
+})();
+</script>

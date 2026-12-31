@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GainKart</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/icon.svg">
+<link rel="apple-touch-icon" href="/static/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="app">
+  <!-- 1 · Basket -->
+  <section class="screen" id="s-basket" data-tab="basket">
+    <header class="apphead"><div><small id="hello">GainKart</small><h1>This week's basket</h1></div><div class="avatar">JP</div></header>
+    <div class="card ringrow">
+      <svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="track" cx="42" cy="42" r="36"/><circle class="val" id="ring" cx="42" cy="42" r="36"/></svg>
+      <div class="macros">
+        <div>Protein / day <b id="m-protein">–</b> of <span id="m-target">–</span> g</div>
+        <div>Items <b id="m-items">–</b></div>
+        <div>List from <b id="m-source">–</b></div>
+      </div>
+    </div>
+    <details class="card plan" id="plan-box">
+      <summary>Your diet plan <span class="muted">(tap to edit)</span></summary>
+      <textarea id="plan" rows="9" aria-label="Diet plan"></textarea>
+      <button class="ghost" id="make-list" type="button">Make my list from this plan</button>
+    </details>
+    <div class="items" id="items"></div>
+    <button class="cta" id="to-agent" type="button">Ask Jugaadu Pehelwan →</button>
+  </section>
+
+  <!-- 2 · Pehelwan -->
+  <section class="screen" id="s-agent" data-tab="agent" hidden>
+    <header class="apphead"><div><small id="agent-sub">Jugaadu Pehelwan · in the akhada</small><h1>Dangal</h1></div><span class="pill" id="timer">0.0s</span></header>
+    <div class="card upload">
+      <label class="drop" for="files"><b>Add cart screenshots</b><span>One or more per app: Blinkit, Zepto, Instamart</span></label>
+      <input id="files" type="file" accept="image/*" multiple hidden>
+      <div class="thumbs" id="thumbs"></div>
+      <label class="check"><input type="checkbox" id="sample"> Use sample carts (no screenshots)</label>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="thinking" id="think"><b>Pehelwan ›</b> Add your cart screenshots, then start the dangal.</div>
+    <button class="cta" id="go" type="button">Start dangal</button>
+  </section>
+
+  <!-- 3 · Verdict -->
+  <section class="screen" id="s-verdict" data-tab="verdict" hidden>
+    <header class="apphead"><div><small>Jugaadu Pehelwan's verdict</small><h1 id="v-title">No verdict yet</h1></div></header>
+    <div id="v-empty" class="card muted">Run a dangal first. The verdict shows up here.</div>
+    <div id="v-body" hidden>
+      <div class="win" id="v-win">
+        <div class="win-app" id="v-app"></div>
+        <div class="big num" id="v-total">₹0</div>
+        <div class="saved" id="v-saved"></div>
+      </div>
+      <p class="say" id="v-say"></p>
+      <div class="card bars" id="v-bars"></div>
+      <div class="sec">Why</div>
+      <div class="why" id="v-why"></div>
+      <div class="sec">Bill breakdown</div>
+      <div class="bill" id="v-bill"></div>
+      <div class="card split" id="v-split" hidden></div>
+    </div>
+  </section>
+
+  <!-- 4 · Offers -->
+  <section class="screen" id="s-offers" data-tab="offers" hidden>
+    <header class="apphead"><div><small>Set once, used every week</small><h1>Cards & passes</h1></div></header>
+    <div class="sec">Cards</div><div class="cards" id="cards"></div>
+    <div class="sec">Passes</div><div class="cards" id="passes"></div>
+    <div class="sec">App fees <span class="muted">(skills/me/stores.yaml)</span></div><div class="cards" id="fees"></div>
+    <div class="sec">History</div><div class="cards" id="history"></div>
+  </section>
+
+  <nav class="tabbar" aria-label="Screens">
+    <button data-go="basket" class="on" type="button"><i></i>Basket</button>
+    <button data-go="agent" type="button"><i></i>Pehelwan</button>
+    <button data-go="verdict" type="button"><i></i>Verdict</button>
+    <button data-go="offers" type="button"><i></i>Offers</button>
+  </nav>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

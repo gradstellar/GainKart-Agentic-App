@@ -1,0 +1,32 @@
+# Every "why" sentence GainKart shows. Code fills the {placeholders}; never type a reason in code.
+basket:
+  from_model: "Read your diet plan: {n} items for the week, about {protein} g protein a day."
+  fallback: "Model is off, so I used your saved sample list ({n} items)."
+  given: "Used the list you already made ({n} items)."
+read_carts:
+  read: "{app}: read {lines} items from {files} screenshot(s), item total ₹{total}."
+  sample: "Using sample carts for {apps} (no screenshots)."
+  failed: "Could not read {file}: {error}. Retake the screenshot so the prices are clear."
+  unknown_app: "{file}: couldn't tell which app this is. Skipped."
+match:
+  by_name: "{app}: {n} items matched by name."
+  by_model: "{app}: {n} items matched by Pehelwan (different names, same product)."
+  qty_scaled: "{app}: '{line}' is {factor}x of what your plan needs, so its price was scaled."
+  missing: "{app}: {items} not in the cart."
+offers:
+  card_applied: "{app}: {card} gives {percent}% off up to ₹{cap} on ₹{min_order}+. Saves ₹{amount}."
+  card_below_min: "{app}: {card} needs ₹{min_order}+, this cart is ₹{base}."
+  card_wrong_day: "{app}: {card} works only on {days}."
+  no_card: "{app}: none of your cards has an offer here."
+  cashback_note: "{app}: {card} also gives ₹{amount} cashback later (not counted in the total)."
+  pass_waived: "{app}: {pass_name} waives the {fee} fee."
+  screenshot_fees: "{app}: fees taken from your screenshot."
+optimise:
+  winner: "{app} is cheapest at ₹{total}, ₹{saved} less than {worst}."
+  incomplete: "{app} is missing {n} item(s), so it can't win on its own."
+  split_better: "Split {a} + {b}: ₹{total}. Saves ₹{saving} more, over your ₹{limit} rule. Worth two riders."
+  split_skipped: "Split {a} + {b}: ₹{total}. Saves only ₹{saving}, under your ₹{limit} rule. Skipped."
+  split_none: "No split beats ordering from one app."
+verdict:
+  fallback: "Order on {app}: ₹{total}. You save ₹{saved} compared with {worst}."
+  skipped: "Step turned off in config/gainkart.yaml."

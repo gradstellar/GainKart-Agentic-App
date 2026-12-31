@@ -1,0 +1,33 @@
+# Your cards and passes. SAMPLE terms: check each bank's current offer page before trusting them.
+# kind: instant  -> taken off the bill, counted in the total
+# kind: cashback -> credited later, shown as a note only (not counted)
+# app: blinkit | zepto | instamart | any
+# days: [Mon, ..., Sun] or omit for every day
+cards:
+  - id: hdfc_millennia
+    name: HDFC Millennia
+    active: true
+    offers:
+      - {app: zepto, kind: instant, percent: 10, cap: 150, min_order: 999}
+  - id: axis_ace
+    name: Axis Ace
+    active: true
+    offers:
+      - {app: instamart, kind: instant, percent: 15, cap: 100, min_order: 1499}
+  - id: sbi_cashback
+    name: SBI Cashback
+    active: true
+    offers:
+      - {app: any, kind: cashback, percent: 5, cap: 100, min_order: 0}
+
+passes:
+  - id: zepto_pass
+    name: Zepto Pass
+    app: zepto
+    active: false
+    waives: [delivery, small_cart]
+  - id: swiggy_one_lite
+    name: Swiggy One Lite
+    app: instamart
+    active: false
+    waives: [delivery]

@@ -1,0 +1,26 @@
+# Each app's fees. SAMPLE values: they change often; check the bill screen in each app.
+# When a cart screenshot shows the fees, the screenshot wins for that full cart.
+blinkit:
+  label: Blinkit
+  color: "#F8CB46"
+  handling_fee: 11
+  delivery_fee: 30
+  free_delivery_above: 199
+  small_cart_fee: 35
+  small_cart_below: 99
+zepto:
+  label: Zepto
+  color: "#9B5CFF"
+  handling_fee: 15
+  delivery_fee: 30
+  free_delivery_above: 99
+  small_cart_fee: 35
+  small_cart_below: 99
+instamart:
+  label: Instamart
+  color: "#FC8019"
+  handling_fee: 10
+  delivery_fee: 30
+  free_delivery_above: 199
+  small_cart_fee: 35
+  small_cart_below: 99

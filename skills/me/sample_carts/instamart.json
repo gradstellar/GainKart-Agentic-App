@@ -1,0 +1,75 @@
+{
+ "app": "instamart",
+ "lines": [
+  {
+   "name": "Farm Fresh Eggs 30 pcs",
+   "count": 1,
+   "price": 215
+  },
+  {
+   "name": "Chicken Breast Boneless 1 kg",
+   "count": 1,
+   "price": 395
+  },
+  {
+   "name": "Amul Fresh Paneer 400 g",
+   "count": 1,
+   "price": 176
+  },
+  {
+   "name": "Epigamia Greek Yogurt 100 g",
+   "count": 4,
+   "price": 204
+  },
+  {
+   "name": "Nutrela Soya Chunks 500 g",
+   "count": 1,
+   "price": 76
+  },
+  {
+   "name": "Quaker Rolled Oats 1 kg",
+   "count": 1,
+   "price": 195
+  },
+  {
+   "name": "Banana Robusta 12 pcs",
+   "count": 1,
+   "price": 69
+  },
+  {
+   "name": "Spinach (Palak) bunch",
+   "count": 2,
+   "price": 62
+  },
+  {
+   "name": "Pintola Peanut Butter Crunchy 1 kg",
+   "count": 1,
+   "price": 459
+  },
+  {
+   "name": "Amul Masti Dahi 1 kg",
+   "count": 1,
+   "price": 78
+  },
+  {
+   "name": "Happilo Almonds 250 g",
+   "count": 1,
+   "price": 249
+  },
+  {
+   "name": "Sweet Potato 1 kg",
+   "count": 1,
+   "price": 70
+  }
+ ],
+ "item_total": 2248,
+ "fees": {
+  "handling": 10,
+  "delivery": 0,
+  "small_cart": null,
+  "other": null
+ },
+ "files": [
+  "sample-instamart.png"
+ ]
+}
